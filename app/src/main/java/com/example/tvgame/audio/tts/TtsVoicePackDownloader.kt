@@ -3,6 +3,9 @@ package com.example.tvgame.audio.tts
 import android.content.Context
 import com.example.tvgame.i18n.AppLanguage
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import java.io.BufferedInputStream
 import java.io.File
@@ -17,7 +20,8 @@ import java.net.URL
 class TtsVoicePackDownloader(
     context: Context,
     private val catalog: TtsVoicePackCatalog = TtsVoicePackCatalog.load(context),
-    private val storage: TtsVoicePackStorage = TtsVoicePackStorage(context)
+    private val storage: TtsVoicePackStorage = TtsVoicePackStorage(context),
+    private val routes: TtsRouteSelector = TtsRouteSelector(context)
 ) {
     private val appContext = context.applicationContext
 
@@ -45,11 +49,14 @@ class TtsVoicePackDownloader(
     ): Result<Unit> = withContext(Dispatchers.IO) {
         val entry = catalog.entryFor(language)
             ?: return@withContext Result.failure(IllegalArgumentException("No pack for ${language.code}"))
-        val urls = entry.publishedUrls()
+        val urls = routes.order(entry.publishedUrls())
         if (urls.isEmpty()) {
             return@withContext Result.failure(IllegalStateException("Pack URL not published yet"))
         }
         if (storage.isInstalled(entry)) return@withContext Result.success(Unit)
+
+        val winner = probeFastest(routes.probeCandidates(urls))
+        val ordered = if (winner != null) listOf(winner) + urls.filterNot { it == winner } else urls
 
         val targetDir = storage.packDir(entry)
         targetDir.mkdirs()
@@ -57,10 +64,11 @@ class TtsVoicePackDownloader(
         var lastError: Exception? = null
 
         try {
-            for (url in urls) {
+            for (url in ordered) {
                 try {
                     zipTemp.delete()
                     downloadUrl(url, zipTemp, entry.sizeBytes, onProgress)
+                    routes.remember(url)
                     val expected = entry.sha256?.lowercase()
                     if (!expected.isNullOrBlank()) {
                         val actual = TtsVoicePackStorage.sha256Hex(zipTemp).lowercase()
@@ -80,6 +88,7 @@ class TtsVoicePackDownloader(
                     return@withContext Result.success(Unit)
                 } catch (e: Exception) {
                     lastError = e
+                    routes.forget()
                     storage.clearPack(entry)
                 }
             }
@@ -124,18 +133,70 @@ class TtsVoicePackDownloader(
         onProgress(100)
     }
 
+    /**
+     * Read the first 32KB from each China-direct and GitHub URL at once. The first complete
+     * response wins; a stalled socket loses because the probe uses a short read timeout.
+     */
+    private suspend fun probeFastest(urls: List<String>): String? {
+        if (urls.size < 2) return urls.firstOrNull()
+        return coroutineScope {
+            val winner = java.util.concurrent.atomic.AtomicReference<String?>(null)
+            val races = urls.map { url ->
+                async(Dispatchers.IO) {
+                    runCatching { probeUrl(url) }.onSuccess { winner.compareAndSet(null, url) }
+                }
+            }
+            while (winner.get() == null && races.any { !it.isCompleted }) {
+                delay(50)
+            }
+            races.forEach { it.cancel() }
+            winner.get()
+        }
+    }
+
+    private fun probeUrl(urlString: String) {
+        val conn = openHttps(
+            urlString,
+            connectTimeoutMs = PROBE_CONNECT_TIMEOUT_MS,
+            readTimeoutMs = PROBE_READ_TIMEOUT_MS,
+            range = "bytes=0-${TtsRouteSelector.PROBE_BYTES - 1}"
+        )
+        try {
+            val code = conn.responseCode
+            if (code != 206 && code !in 200..299) error("HTTP $code")
+            var read = 0
+            BufferedInputStream(conn.inputStream).use { input ->
+                val buf = ByteArray(8 * 1024)
+                while (read < TtsRouteSelector.PROBE_BYTES) {
+                    val n = input.read(buf, 0, minOf(buf.size, TtsRouteSelector.PROBE_BYTES - read))
+                    if (n <= 0) break
+                    read += n
+                }
+            }
+            if (read <= 0) error("Empty probe")
+        } finally {
+            conn.disconnect()
+        }
+    }
+
     /** Follow https→https redirects; Android often skips cross-host Location. */
-    private fun openHttps(startUrl: String): HttpURLConnection {
+    private fun openHttps(
+        startUrl: String,
+        connectTimeoutMs: Int = 30_000,
+        readTimeoutMs: Int = READ_STALL_TIMEOUT_MS,
+        range: String? = null
+    ): HttpURLConnection {
         var current = startUrl
         repeat(MAX_REDIRECTS) {
             require(current.startsWith("https://", ignoreCase = true)) {
                 "Only https download URLs are allowed"
             }
             val conn = (URL(current).openConnection() as HttpURLConnection).apply {
-                connectTimeout = 30_000
-                readTimeout = 120_000
+                connectTimeout = connectTimeoutMs
+                readTimeout = readTimeoutMs
                 instanceFollowRedirects = false
                 setRequestProperty("User-Agent", USER_AGENT)
+                if (range != null) setRequestProperty("Range", range)
             }
             conn.connect()
             val code = conn.responseCode
@@ -161,6 +222,9 @@ class TtsVoicePackDownloader(
     private companion object {
         const val USER_AGENT = "tv-kids-game-tts/1.2"
         const val MAX_REDIRECTS = 5
+        const val READ_STALL_TIMEOUT_MS = 20_000
+        const val PROBE_CONNECT_TIMEOUT_MS = 3_000
+        const val PROBE_READ_TIMEOUT_MS = 5_000
         val REDIRECT_CODES = setOf(301, 302, 303, 307, 308)
     }
 }

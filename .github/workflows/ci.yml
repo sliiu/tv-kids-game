@@ -30,3 +30,19 @@ jobs:
           ./gradlew :app:testDebugUnitTest
           -x lint
           --no-daemon
+
+      - name: Assemble release APK
+        run: >
+          ./gradlew :app:assembleRelease
+          -Ptvgame.signReleaseWithDebugKey=true
+          -x lintVitalAnalyzeRelease
+          -x lintVitalReportRelease
+          -x lintVitalRelease
+          -x lint
+          --no-daemon
+
+      - name: Require bundled VoiceCue mp3s in the release APK
+        run: |
+          chmod +x scripts/check_apk_voice_raw.sh
+          SRC=$(ls app/build/outputs/apk/release/app-release*.apk | head -1)
+          ./scripts/check_apk_voice_raw.sh "$SRC"

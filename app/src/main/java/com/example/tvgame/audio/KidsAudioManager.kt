@@ -11,6 +11,8 @@ import android.media.SoundPool
 import android.media.ToneGenerator
 import android.os.Build
 import android.speech.tts.TextToSpeech
+import android.util.Log
+import com.example.tvgame.audio.tts.EmbeddedPiperSpeaker
 import com.example.tvgame.audio.tts.PiperSherpaSpeaker
 import com.example.tvgame.i18n.AppLanguage
 import java.util.Locale
@@ -50,7 +52,10 @@ enum class VoiceCue(val rawKey: String) {
  * 2. 缺失真人音频时，若该语言已下载 Piper 语音包，用 sherpa-onnx 合成。
  * 3. 再回退系统 TTS（QUEUE_FLUSH）。低版本 Android TV 做异常兜底，支持后台即时静音。
  */
-class KidsAudioManager(context: Context) {
+class KidsAudioManager(
+    context: Context,
+    piperSpeaker: EmbeddedPiperSpeaker? = null
+) {
     private val appContext = context.applicationContext
     private val audioManager =
         appContext.getSystemService(Context.AUDIO_SERVICE) as AudioManager
@@ -87,7 +92,7 @@ class KidsAudioManager(context: Context) {
     private val readySoundIds = mutableSetOf<Int>()
     private var activeVoiceStreamId: Int = 0
 
-    private val piper = PiperSherpaSpeaker(
+    private val piper: EmbeddedPiperSpeaker = piperSpeaker ?: PiperSherpaSpeaker(
         context = appContext,
         voiceAttributes = voiceAttributes
     )
@@ -98,12 +103,18 @@ class KidsAudioManager(context: Context) {
 
     init {
         soundPool.setOnLoadCompleteListener { pool, sampleId, status ->
+            val pending = pendingRawPlayback
             if (status == 0) {
                 readySoundIds.add(sampleId)
-                if (pendingSoundId == sampleId) {
-                    pendingSoundId = null
-                    playLoadedStream(pool, sampleId)
+            } else {
+                Log.w(TAG, "SoundPool load failed sampleId=$sampleId status=$status")
+            }
+            if (pending != null && pending.soundId == sampleId) {
+                pendingRawPlayback = null
+                if (status == 0 && playLoadedStream(pool, sampleId)) {
+                    return@setOnLoadCompleteListener
                 }
+                speakDynamicFallback(pending.fallbackText)
             }
         }
 
@@ -147,7 +158,12 @@ class KidsAudioManager(context: Context) {
         return preference.firstOrNull { installed.contains(it) } ?: installed.firstOrNull()
     }
 
-    private var pendingSoundId: Int? = null
+    private data class PendingRawPlayback(
+        val fallbackText: String,
+        val soundId: Int
+    )
+
+    private var pendingRawPlayback: PendingRawPlayback? = null
 
     fun setLanguage(language: AppLanguage) {
         if (currentLanguage == language && isTtsReady) return
@@ -199,7 +215,7 @@ class KidsAudioManager(context: Context) {
         VoiceCue.entries.forEach { cue ->
             val resName = "${language.code}_${cue.rawKey}"
             if (resName in loadedSoundIds) return@forEach
-            val resId = appContext.resources.getIdentifier(resName, "raw", appContext.packageName)
+            val resId = rawResId(resName)
             if (resId != 0) {
                 loadedSoundIds[resName] = soundPool.load(appContext, resId, 1)
             }
@@ -225,27 +241,57 @@ class KidsAudioManager(context: Context) {
             val resName = "${currentLanguage.code}_${rawKey.lowercase()}"
             val existingId = loadedSoundIds[resName]
             if (existingId != null && existingId in readySoundIds) {
-                playLoadedStream(soundPool, existingId)
-                return
-            }
-            val resId = appContext.resources.getIdentifier(resName, "raw", appContext.packageName)
-            if (resId != 0) {
-                val id = existingId ?: soundPool.load(appContext, resId, 1).also {
-                    loadedSoundIds[resName] = it
+                if (playLoadedStream(soundPool, existingId)) return
+            } else {
+                val resId = rawResId(resName)
+                if (resId != 0) {
+                    val id = existingId ?: soundPool.load(appContext, resId, 1).also {
+                        loadedSoundIds[resName] = it
+                    }
+                    if (id in readySoundIds) {
+                        if (playLoadedStream(soundPool, id)) return
+                    } else {
+                        pendingRawPlayback = PendingRawPlayback(fallbackText, id)
+                        return
+                    }
                 }
-                if (id in readySoundIds) {
-                    playLoadedStream(soundPool, id)
-                } else {
-                    pendingSoundId = id
-                }
-                return
             }
         }
-        if (fallbackText.isNotBlank() && piper.isReady(currentLanguage)) {
-            requestVoiceFocus()
-            if (piper.speak(fallbackText, currentLanguage)) return
+        speakDynamicFallback(fallbackText)
+    }
+
+    private fun speakDynamicFallback(fallbackText: String) {
+        when (
+            SpeechRouteSelector.afterRawAttempt(
+                rawPlayed = false,
+                piperReady = piper.isReady(currentLanguage),
+                fallbackTextBlank = fallbackText.isBlank()
+            )
+        ) {
+            SpeechRoute.RAW, SpeechRoute.SILENT -> return
+            SpeechRoute.PIPER -> {
+                requestVoiceFocus()
+                val queued = piper.speak(fallbackText, currentLanguage) {
+                    if (
+                        SpeechRouteSelector.afterPiperAttempt(
+                            producedAudio = false,
+                            fallbackTextBlank = fallbackText.isBlank()
+                        ) == SpeechRoute.SYSTEM_TTS
+                    ) {
+                        Log.w(TAG, "Piper produced no audio; falling back to system TTS")
+                        speakTtsOnly(fallbackText)
+                    }
+                }
+                if (!queued) speakTtsOnly(fallbackText)
+            }
+            SpeechRoute.SYSTEM_TTS -> speakTtsOnly(fallbackText)
         }
-        speakTtsOnly(fallbackText)
+    }
+
+    private fun rawResId(resourceName: String): Int {
+        val mapped = VoiceRawResources.id(resourceName)
+        if (mapped != 0) return mapped
+        return appContext.resources.getIdentifier(resourceName, "raw", appContext.packageName)
     }
 
     private fun requestVoiceFocus() {
@@ -261,12 +307,16 @@ class KidsAudioManager(context: Context) {
         }
     }
 
-    private fun playLoadedStream(pool: SoundPool, soundId: Int) {
+    private fun playLoadedStream(pool: SoundPool, soundId: Int): Boolean {
         requestVoiceFocus()
         if (activeVoiceStreamId != 0) {
             runCatching { pool.stop(activeVoiceStreamId) }
         }
         activeVoiceStreamId = runCatching { pool.play(soundId, 1f, 1f, 1, 0, 1f) }.getOrDefault(0)
+        if (activeVoiceStreamId == 0) {
+            Log.w(TAG, "SoundPool.play returned 0 for soundId=$soundId")
+        }
+        return activeVoiceStreamId != 0
     }
 
     private fun speakTtsOnly(text: String) {
@@ -305,7 +355,7 @@ class KidsAudioManager(context: Context) {
     fun pauseAudio() {
         pendingReplayJob?.cancel()
         pendingReplayJob = null
-        pendingSoundId = null
+        pendingRawPlayback = null
         stopCurrentVoice()
     }
 
@@ -453,5 +503,9 @@ class KidsAudioManager(context: Context) {
         tts = null
         runCatching { soundPool.release() }
         runCatching { toneGenerator?.release() }
+    }
+
+    companion object {
+        private const val TAG = "KidsAudio"
     }
 }

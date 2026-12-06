@@ -49,16 +49,13 @@ There is **no single ONNX file** that speaks all nine languages naturally. The a
 
 ## Integration sketch (`KidsAudioManager`)
 
-```kotlin
-// Pseudocode — not implemented yet
-fun speakByKey(fallbackText: String, rawKey: String?) {
-    if (playRawIfPresent(rawKey)) return
-    if (embeddedPiper.speak(fallbackText, currentLanguage)) return
-    speakTtsOnly(fallbackText)  // system
-}
-```
+Implemented in `KidsAudioManager.speakByKey`:
 
-- **Threading:** synthesize off main thread; play PCM via `AudioTrack` (same `voiceAttributes` / AudioFocus as today).
+1. Play `res/raw/<lang>_<key>.mp3` via SoundPool when present (**Layer 1**). Release builds keep these files with static `R.raw` in `VoiceRawResources` plus `res/raw/keep.xml` (`isShrinkResources` would otherwise drop `getIdentifier`-only assets). CI/`assembleRelease` runs `scripts/check_apk_voice_raw.sh`.
+2. If the language pack is on disk, queue **Piper**. `speak()` returning true only means work was **scheduled**. Empty PCM or a throw runs `onFailure` on the main thread so Layer 3 can still speak. **sherpa-onnx 2.0.3 ignores `vits dataDir`** — Piper may produce no audio until `GenerationConfig.phoneme_codepoints` is wired; do not treat “pack installed” as success.
+3. System TextToSpeech last (optional on Xiaomi).
+
+- **Threading:** synthesize off main thread; play PCM via `AudioTrack` `MODE_STREAM` (same `voiceAttributes` / AudioFocus as today).
 - **Latency:** warm up engine when language changes; cache last sentence hash optional.
 - **Kids tuning:** slightly slower `length_scale` / speed in Piper config (~0.9–0.95) for clarity.
 

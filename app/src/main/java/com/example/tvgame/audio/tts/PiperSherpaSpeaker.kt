@@ -6,6 +6,9 @@ import android.media.AudioFormat
 import android.media.AudioManager
 import android.media.AudioTrack
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
+import android.util.Log
 import com.example.tvgame.i18n.AppLanguage
 import com.k2fsa.sherpa.onnx.OfflineTts
 import com.k2fsa.sherpa.onnx.OfflineTtsConfig
@@ -32,6 +35,7 @@ class PiperSherpaSpeaker(
     }
 
     private val requestSeq = AtomicLong(0L)
+    private val mainHandler = Handler(Looper.getMainLooper())
     private var loadedLanguage: AppLanguage? = null
     private var engine: OfflineTts? = null
     private var activeTrack: AudioTrack? = null
@@ -39,19 +43,38 @@ class PiperSherpaSpeaker(
     override fun isReady(language: AppLanguage): Boolean =
         storage.modelDirectory(language, catalog) != null
 
-    override fun speak(text: String, language: AppLanguage): Boolean {
+    override fun speak(
+        text: String,
+        language: AppLanguage,
+        onFailure: (() -> Unit)?
+    ): Boolean {
         if (text.isBlank() || !isReady(language)) return false
         val seq = requestSeq.incrementAndGet()
         stopActiveTrack()
         executor.execute {
             if (seq != requestSeq.get()) return@execute
-            runCatching {
-                val tts = engineFor(language) ?: return@runCatching
-                if (seq != requestSeq.get()) return@runCatching
+            val produced = runCatching {
+                val tts = engineFor(language) ?: return@runCatching false
+                if (seq != requestSeq.get()) return@runCatching true
                 val speed = if (language == AppLanguage.EN) 0.90f else 0.92f
                 val audio = tts.generate(text, 0, speed)
-                if (seq != requestSeq.get()) return@runCatching
-                playPcm(audio.samples, audio.sampleRate, seq)
+                if (seq != requestSeq.get()) return@runCatching true
+                if (audio.samples.isEmpty()) {
+                    Log.w(
+                        TAG,
+                        "Piper returned empty audio language=$language " +
+                            "(sherpa-onnx 2.x ignores vits dataDir; needs phoneme_codepoints)"
+                    )
+                    false
+                } else {
+                    playPcm(audio.samples, audio.sampleRate, seq)
+                }
+            }.getOrElse {
+                Log.e(TAG, "Piper synthesis failed language=$language", it)
+                false
+            }
+            if (!produced && seq == requestSeq.get() && onFailure != null) {
+                mainHandler.post(onFailure)
             }
         }
         return true
@@ -137,8 +160,10 @@ class PiperSherpaSpeaker(
         return OfflineTts(null, config)
     }
 
-    private fun playPcm(samples: FloatArray, sampleRate: Int, seq: Long) {
-        if (samples.isEmpty() || sampleRate <= 0 || seq != requestSeq.get()) return
+    /** Returns true if playback started, or this request was cancelled. False = no audio. */
+    private fun playPcm(samples: FloatArray, sampleRate: Int, seq: Long): Boolean {
+        if (seq != requestSeq.get()) return true
+        if (samples.isEmpty() || sampleRate <= 0) return false
         stopActiveTrack()
         val shorts = ShortArray(samples.size) { i ->
             (samples[i].coerceIn(-1f, 1f) * Short.MAX_VALUE).toInt().toShort()
@@ -147,7 +172,12 @@ class PiperSherpaSpeaker(
             sampleRate,
             AudioFormat.CHANNEL_OUT_MONO,
             AudioFormat.ENCODING_PCM_16BIT
-        ).coerceAtLeast(shorts.size * 2)
+        )
+        if (minBuf <= 0) {
+            Log.w(TAG, "AudioTrack.getMinBufferSize failed rate=$sampleRate")
+            return false
+        }
+        val streamBuf = (minBuf * 2).coerceAtLeast(minBuf)
         val format = AudioFormat.Builder()
             .setSampleRate(sampleRate)
             .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
@@ -157,32 +187,69 @@ class PiperSherpaSpeaker(
             AudioTrack.Builder()
                 .setAudioAttributes(voiceAttributes)
                 .setAudioFormat(format)
-                .setBufferSizeInBytes(minBuf)
-                .setTransferMode(AudioTrack.MODE_STATIC)
+                .setBufferSizeInBytes(streamBuf)
+                .setTransferMode(AudioTrack.MODE_STREAM)
                 .build()
         } else {
             @Suppress("DEPRECATION")
             AudioTrack(
                 voiceAttributes,
                 format,
-                minBuf,
-                AudioTrack.MODE_STATIC,
+                streamBuf,
+                AudioTrack.MODE_STREAM,
                 AudioManager.AUDIO_SESSION_ID_GENERATE
             )
         }
         if (track.state != AudioTrack.STATE_INITIALIZED) {
+            Log.w(
+                TAG,
+                "AudioTrack init failed state=${track.state} samples=${shorts.size} rate=$sampleRate"
+            )
             track.release()
-            return
+            return false
         }
         if (seq != requestSeq.get()) {
             track.release()
-            return
+            return true
         }
         activeTrack = track
-        track.write(shorts, 0, shorts.size)
         track.play()
-        val durationMs = (shorts.size * 1000L) / sampleRate + 120L
-        android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+        var offset = 0
+        while (offset < shorts.size && seq == requestSeq.get()) {
+            val wrote = track.write(shorts, offset, shorts.size - offset)
+            if (wrote < 0) {
+                Log.w(TAG, "AudioTrack.write failed at offset=$offset wrote=$wrote")
+                runCatching {
+                    if (track.playState == AudioTrack.PLAYSTATE_PLAYING) track.stop()
+                    track.release()
+                }
+                if (activeTrack === track) activeTrack = null
+                return offset > 0
+            }
+            if (wrote == 0) {
+                Log.w(TAG, "AudioTrack.write stalled at offset=$offset")
+                break
+            }
+            offset += wrote
+        }
+        if (seq != requestSeq.get()) {
+            runCatching {
+                if (track.playState == AudioTrack.PLAYSTATE_PLAYING) track.stop()
+                track.release()
+            }
+            if (activeTrack === track) activeTrack = null
+            return true
+        }
+        if (offset == 0) {
+            runCatching {
+                if (track.playState == AudioTrack.PLAYSTATE_PLAYING) track.stop()
+                track.release()
+            }
+            if (activeTrack === track) activeTrack = null
+            return false
+        }
+        val durationMs = (offset * 1000L) / sampleRate + 200L
+        mainHandler.postDelayed({
             if (activeTrack === track) {
                 runCatching {
                     if (track.playState == AudioTrack.PLAYSTATE_PLAYING) track.stop()
@@ -191,5 +258,10 @@ class PiperSherpaSpeaker(
                 activeTrack = null
             }
         }, durationMs)
+        return true
+    }
+
+    companion object {
+        private const val TAG = "PiperSherpa"
     }
 }

@@ -7,6 +7,7 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -39,8 +40,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
@@ -65,7 +77,6 @@ import com.example.tvgame.ui.components.StickerRewardStage
 import com.example.tvgame.ui.components.StorybookTvScaffold
 import com.example.tvgame.ui.components.TeachStageStep
 import com.example.tvgame.ui.components.TeachStageStrip
-import com.example.tvgame.ui.components.ToyActionButton
 import com.example.tvgame.ui.components.ToyFocusCard
 import com.example.tvgame.ui.theme.CreamBorder
 import com.example.tvgame.ui.theme.CreamCard
@@ -73,7 +84,6 @@ import com.example.tvgame.ui.theme.FocusRingGold
 import com.example.tvgame.ui.theme.IslandNumberMain
 import com.example.tvgame.ui.theme.LocalTvPerformanceProfile
 import com.example.tvgame.ui.theme.StarGold
-import com.example.tvgame.ui.theme.TextWarmDark
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
@@ -107,8 +117,7 @@ fun NumberCountScreen(
     val pack = remember(context, contentManifest) {
         NumberCountLessonPack(GameContentJsonLoader.loadNumberCount(context, contentManifest))
     }
-    val alreadyFinishedLevel = false
-    var skipIntro by remember { mutableStateOf(alreadyFinishedLevel) }
+    var skipIntro by remember { mutableStateOf(false) }
     val questions = remember(pack, skipIntro) { pack.playableQuestions(skipIntro) }
     val totalStars = remember(pack) { pack.scoredQuestionCount.coerceAtLeast(1) }
 
@@ -170,10 +179,10 @@ fun NumberCountScreen(
                     NumberQuestionMode.PRACTICE -> TeachStageStep.FOLLOW
                     NumberQuestionMode.QUIZ -> TeachStageStep.QUIZ
                 },
-                accentColor = IslandNumberMain,
                 watchLabel = LocalizedText("认", "Meet", "みる", "보기", "Ver", "Voir", "認", "Xem", "Ver").get(language),
                 followLabel = LocalizedText("跟", "Try", "まね", "따라", "Seguir", "Suivre", "跟", "Theo", "Seguir").get(language),
                 quizLabel = LocalizedText("测", "Quiz", "テスト", "퀴즈", "Quiz", "Quiz", "測", "Đố", "Quiz").get(language),
+                accentColor = IslandNumberMain,
                 showWatchStep = !skipIntro
             )
         }
@@ -200,7 +209,9 @@ fun NumberCountScreen(
                 audioManager.speak(chapter.title.get(language))
                 delay(420L)
             }
-            audioManager.speak(activeSpokenPrompt)
+            if (currentQuestion.mode != NumberQuestionMode.INTRO) {
+                audioManager.speak(activeSpokenPrompt)
+            }
         }
     }
 
@@ -227,25 +238,21 @@ fun NumberCountScreen(
             )
         } else if (currentQuestion.mode == NumberQuestionMode.INTRO) {
             key(questionIndex, currentQuestion.id) {
-                NumberCountIntroStage(
+                InteractiveBarnSheepIntroStage(
                     language = language,
                     audioManager = audioManager,
                     topBarTitle = countTopTitle,
                     earnedStars = earnedStars,
                     totalStars = totalStars,
                     stageBadge = stageBadge,
-                    promptTitle = activePromptTitle,
                     sheepCount = currentQuestion.sheepCount,
+                    summaryVoice = activeSpokenPrompt,
                     isInputLocked = isTransitioning,
-                    onReplayVoice = {
-                        audioManager.speak(activeSpokenPrompt)
-                    },
                     onNext = {
-                        if (isTransitioning) return@NumberCountIntroStage
+                        if (isTransitioning) return@InteractiveBarnSheepIntroStage
                         isTransitioning = true
-                        audioManager.playSuccessChime()
                         scope.launch {
-                            delay(340L)
+                            delay(240L)
                             if (currentIndex + 1 < questions.size) {
                                 currentIndex += 1
                             } else {
@@ -360,57 +367,67 @@ fun NumberCountScreen(
 }
 
 /**
- * 蒙氏数感第一段「看一看 · 一一对应点数」舞台：
- * 小羊按 1..N 逐只弹跳点亮并挂上圆标 → 连接到右侧大号基数积木卡（数字 + 等量圆点），无多余说明文字。
+ * 第一幕「先认」——敲木屋唤小羊具身点数剧场（Embodied 1-to-1 Counting）：
+ * - 宝宝每按 1 次遥控器 OK 键 = 敲 1 下红色小羊屋 → 大声报数并蹦出 1 只小羊！
+ * - 按键动作次数与小羊数量严格 1:1 绑定，全部跑出后自动弹出大号基数积木卡汇总，再按 OK 进入「跟练」。
  */
 @Composable
-private fun NumberCountIntroStage(
+private fun InteractiveBarnSheepIntroStage(
     language: AppLanguage,
     audioManager: KidsAudioManager,
     topBarTitle: String,
     earnedStars: Int,
     totalStars: Int,
     stageBadge: (@Composable () -> Unit)?,
-    promptTitle: String,
     sheepCount: Int,
+    summaryVoice: String,
     isInputLocked: Boolean,
-    onReplayVoice: () -> Unit,
     onNext: () -> Unit
 ) {
-    val strings = AppStringsProvider.get(language)
     val perf = LocalTvPerformanceProfile.current
-    val nextFocus = remember { FocusRequester() }
-    var litCount by remember { mutableIntStateOf(0) }
-    val cardScale = remember { Animatable(0.45f) }
-    val hopY = remember { Animatable(0f) }
-    var replayCount by remember { mutableIntStateOf(0) }
-    var leaving by remember { mutableStateOf(false) }
+    val stageFocus = remember { FocusRequester() }
     val scope = rememberCoroutineScope()
+
+    var calledCount by remember { mutableIntStateOf(0) }
+    var isAnimating by remember { mutableStateOf(false) }
+    val barnBounce = remember { Animatable(1f) }
+    val cardScale = remember { Animatable(0f) }
+    val groupHop = remember { Animatable(0f) }
+
+    val inviteKnockVoice = remember(language) {
+        LocalizedText(
+            zh = "小羊躲在小木屋里啦！按一下确认键，叫一只小羊出来吧！",
+            en = "The sheep are inside the barn! Press OK to call them out one by one!",
+            ja = "ひつじさんがおうちにいるよ！OK をおしてよんでみよう！",
+            ko = "양이 오두막 안에 있어요! 확인 버튼을 눌러 한 마리씩 불러봐요!",
+            es = "¡Pulsa OK para llamar a las ovejas una por una!",
+            fr = "Appuie sur OK pour appeler les moutons un par un !",
+            zhTw = "小羊躲在小木屋裡啦！按一下確認鍵，叫一隻小羊出來吧！",
+            vi = "Bấm OK để gọi từng chú cừu ra chơi nhé!",
+            pt = "Aperte OK para chamar as ovelhas uma por uma!"
+        ).get(language)
+    }
 
     LaunchedEffect(Unit) {
         delay(80L)
-        runCatching { nextFocus.requestFocus() }
+        runCatching { stageFocus.requestFocus() }
+        audioManager.speak(inviteKnockVoice)
     }
 
-    LaunchedEffect(replayCount, sheepCount) {
-        litCount = 0
-        cardScale.snapTo(0.45f)
-        delay(220L)
-        for (i in 1..sheepCount) {
-            litCount = i
-            audioManager.playFocusTick()
-            delay(520L)
-        }
-        val popSpec = if (perf.isLowPowerDevice) {
-            tween<Float>(240, easing = FastOutSlowInEasing)
-        } else {
-            spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMediumLow)
-        }
-        cardScale.animateTo(1f, popSpec)
-    }
+    val sheepDrawSize = if (sheepCount <= 3) 94.dp else 80.dp
 
     Column(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier
+            .fillMaxSize()
+            .onPreviewKeyEvent { ev ->
+                if (ev.type == KeyEventType.KeyUp && ev.key == Key.DirectionUp) {
+                    audioManager.playFocusTick()
+                    audioManager.speak(if (calledCount < sheepCount) inviteKnockVoice else summaryVoice)
+                    true
+                } else {
+                    false
+                }
+            },
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.SpaceBetween
     ) {
@@ -422,131 +439,193 @@ private fun NumberCountIntroStage(
             centerContent = stageBadge
         )
 
-        MascotPromptBubble(
-            title = promptTitle,
-            subtitle = null,
-            accentColor = IslandNumberMain,
-            leadingContent = {
-                LittleBearAvatar(
-                    cheer = litCount >= sheepCount,
-                    modifier = Modifier.size(54.dp)
-                )
-            }
-        )
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            GuidedCardPointer(
+                mode = if (calledCount < sheepCount) GuidedPointerMode.FULL_BOUNCE else GuidedPointerMode.CELEBRATE,
+                accentColor = IslandNumberMain,
+                isCardFocused = false
+            )
 
-        Surface(
-            color = Color(0xFFCDEAC0),
-            shape = RoundedCornerShape(34.dp),
-            shadowElevation = if (perf.enableRichShadows) 6.dp else 2.dp,
-            modifier = Modifier
-                .fillMaxWidth(0.88f)
-                .height(206.dp)
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(26.dp, Alignment.CenterHorizontally),
+            ToyFocusCard(
                 modifier = Modifier
-                    .fillMaxSize()
-                    .border(4.dp, Color(0xFF8CC084), RoundedCornerShape(34.dp))
-                    .padding(horizontal = 26.dp, vertical = 12.dp)
-            ) {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(18.dp, Alignment.CenterHorizontally),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    for (idx in 1..sheepCount) {
-                        val isLit = idx <= litCount
-                        val isJustLit = idx == litCount
-                        val scale by animateFloatAsState(
-                            targetValue = when {
-                                isJustLit -> 1.12f
-                                isLit -> 1.0f
-                                else -> 0.86f
-                            },
-                            animationSpec = tween(200),
-                            label = "intro_sheep_scale"
-                        )
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            modifier = Modifier.graphicsLayer {
-                                scaleX = scale
-                                scaleY = scale
-                                alpha = if (isLit) 1f else 0.42f
-                            }
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(28.dp)
-                                    .clip(CircleShape)
-                                    .background(if (isLit) IslandNumberMain else CreamCard.copy(alpha = 0.6f)),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text(
-                                    text = if (isLit) "$idx" else "·",
-                                    fontSize = 16.sp,
-                                    fontWeight = FontWeight.ExtraBold,
-                                    color = if (isLit) Color.White else TextWarmDark
+                    .focusRequester(stageFocus)
+                    .width(760.dp)
+                    .height(314.dp),
+                baseColor = Color(0xFFD5EFC8),
+                depthColor = IslandNumberMain.copy(alpha = 0.55f),
+                cornerRadius = 38.dp,
+                focusedScale = 1.03f,
+                selectedRingColor = IslandNumberMain,
+                onSelected = {
+                    if (isInputLocked || isAnimating) return@ToyFocusCard
+                    if (calledCount < sheepCount) {
+                        isAnimating = true
+                        val nextNum = calledCount + 1
+                        calledCount = nextNum
+                        scope.launch {
+                            audioManager.playFocusTick()
+                            barnBounce.animateTo(1.13f, tween(90))
+                            barnBounce.animateTo(1f, spring(dampingRatio = Spring.DampingRatioMediumBouncy))
+                            if (nextNum < sheepCount) {
+                                audioManager.speak("$nextNum")
+                                delay(220L)
+                            } else {
+                                // 最后一只跑出：全体欢跳 + 弹出数字积木卡 + 播报总数总结！
+                                audioManager.speak("$nextNum")
+                                delay(420L)
+                                audioManager.playSuccessChime()
+                                groupHop.animateTo(-14f, tween(120))
+                                groupHop.animateTo(0f, spring(dampingRatio = Spring.DampingRatioMediumBouncy))
+                                cardScale.animateTo(
+                                    targetValue = 1f,
+                                    animationSpec = if (perf.isLowPowerDevice) {
+                                        tween(220, easing = FastOutSlowInEasing)
+                                    } else {
+                                        spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMediumLow)
+                                    }
                                 )
+                                audioManager.speak(summaryVoice)
                             }
-                            CuteSheepIllustration(modifier = Modifier.size(96.dp))
+                            isAnimating = false
                         }
+                    } else {
+                        isAnimating = true
+                        audioManager.playSuccessChime()
+                        onNext()
                     }
                 }
-
-                Text(
-                    text = "▶",
-                    fontSize = 24.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = Color(0xFF3E7B52),
-                    modifier = Modifier.graphicsLayer {
-                        alpha = if (litCount >= sheepCount) 1f else 0.25f
-                    }
-                )
-
-                Box(
-                    contentAlignment = Alignment.Center,
-                    modifier = Modifier.graphicsLayer {
-                        scaleX = cardScale.value
-                        scaleY = cardScale.value
-                        translationY = hopY.value
-                        alpha = if (litCount >= sheepCount) 1f else 0.25f
-                    }
-                ) {
-                    if (litCount >= sheepCount) {
-                        RotatingSunburst(
-                            color = IslandNumberMain,
-                            modifier = Modifier.size(164.dp)
-                        )
-                    }
-                    Surface(
-                        color = CreamCard,
-                        shape = RoundedCornerShape(28.dp),
-                        shadowElevation = 4.dp,
-                        modifier = Modifier
-                            .width(136.dp)
-                            .height(142.dp)
-                            .border(3.5.dp, IslandNumberMain, RoundedCornerShape(28.dp))
-                    ) {
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Center,
-                            modifier = Modifier.fillMaxSize()
-                        ) {
-                            Text(
-                                text = "$sheepCount",
-                                fontSize = 58.sp,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = IslandNumberMain
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(
+                            Brush.verticalGradient(
+                                colors = listOf(Color(0xFFE7F7FF), Color(0xFFD2EEBF), Color(0xFFBCE3A6))
                             )
-                            Spacer(modifier = Modifier.height(6.dp))
-                            Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                                repeat(sheepCount) {
+                        )
+                        .padding(horizontal = 24.dp, vertical = 16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    // 1. 左侧红色绘本小羊木屋（按 OK 会 Q 弹开门）
+                    StorybookSheepBarnCanvas(
+                        modifier = Modifier
+                            .size(142.dp)
+                            .graphicsLayer {
+                                scaleX = barnBounce.value
+                                scaleY = barnBounce.value
+                            }
+                    )
+
+                    // 2. 中央草地：按 1 次跑出 1 只小羊，头顶亮出点数圆章
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        for (idx in 1..sheepCount) {
+                            val appeared = idx <= calledCount
+                            val sheepPop by animateFloatAsState(
+                                targetValue = if (appeared) 1f else 0f,
+                                animationSpec = spring(
+                                    dampingRatio = Spring.DampingRatioMediumBouncy,
+                                    stiffness = Spring.StiffnessMediumLow
+                                ),
+                                label = "called_sheep_$idx"
+                            )
+                            Box(
+                                contentAlignment = Alignment.Center,
+                                modifier = Modifier.width(sheepDrawSize + 6.dp)
+                            ) {
+                                if (!appeared) {
+                                    // 草地上的浅色小脚印/圆圈占位，暗示还有几只没叫出来
                                     Box(
                                         modifier = Modifier
-                                            .size(13.dp)
+                                            .size(42.dp)
                                             .clip(CircleShape)
-                                            .background(IslandNumberMain)
+                                            .background(Color.White.copy(alpha = 0.45f))
+                                            .border(2.dp, Color.White, CircleShape)
                                     )
+                                } else {
+                                    Column(
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        modifier = Modifier.graphicsLayer {
+                                            scaleX = sheepPop
+                                            scaleY = sheepPop
+                                            translationY = groupHop.value
+                                        }
+                                    ) {
+                                        Box(
+                                            modifier = Modifier
+                                                .size(28.dp)
+                                                .clip(CircleShape)
+                                                .background(IslandNumberMain)
+                                                .border(2.dp, Color.White, CircleShape),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Text(
+                                                text = "$idx",
+                                                fontSize = 16.sp,
+                                                fontWeight = FontWeight.ExtraBold,
+                                                color = Color.White
+                                            )
+                                        }
+                                        CuteSheepIllustration(modifier = Modifier.size(sheepDrawSize))
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    // 3. 右侧总数积木勋章（全部小羊叫出来后砰然绽放）
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier.size(152.dp)
+                    ) {
+                        if (calledCount >= sheepCount) {
+                            RotatingSunburst(
+                                color = IslandNumberMain,
+                                modifier = Modifier.size(152.dp)
+                            )
+                        }
+                        Surface(
+                            color = CreamCard,
+                            shape = RoundedCornerShape(28.dp),
+                            shadowElevation = 4.dp,
+                            modifier = Modifier
+                                .width(126.dp)
+                                .height(136.dp)
+                                .graphicsLayer {
+                                    val s = if (calledCount >= sheepCount) cardScale.value.coerceAtLeast(0.85f) else 0.78f
+                                    scaleX = s
+                                    scaleY = s
+                                    alpha = if (calledCount >= sheepCount) 1f else 0.32f
+                                }
+                                .border(3.5.dp, IslandNumberMain, RoundedCornerShape(28.dp))
+                        ) {
+                            Column(
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.Center,
+                                modifier = Modifier.fillMaxSize()
+                            ) {
+                                Text(
+                                    text = if (calledCount >= sheepCount) "$sheepCount" else "?",
+                                    fontSize = 54.sp,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = IslandNumberMain
+                                )
+                                if (calledCount >= sheepCount) {
+                                    Spacer(modifier = Modifier.height(6.dp))
+                                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                        repeat(sheepCount) {
+                                            Box(
+                                                modifier = Modifier
+                                                    .size(12.dp)
+                                                    .clip(CircleShape)
+                                                    .background(IslandNumberMain)
+                                            )
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -555,49 +634,66 @@ private fun NumberCountIntroStage(
             }
         }
 
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(18.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                ToyActionButton(
-                    text = "🔊 ↻",
-                    containerColor = CreamCard,
-                    contentColor = TextWarmDark,
-                    fontSize = 20.sp,
-                    onFocused = { audioManager.playFocusTick() },
-                    onClick = {
-                        if (isInputLocked || leaving) return@ToyActionButton
-                        replayCount += 1
-                        onReplayVoice()
-                    },
-                    modifier = Modifier
-                        .height(54.dp)
-                        .width(124.dp)
-                )
-                ToyActionButton(
-                    text = "▶",
-                    containerColor = IslandNumberMain,
-                    fontSize = 25.sp,
-                    onFocused = { audioManager.playFocusTick() },
-                    onClick = {
-                        if (isInputLocked || leaving) return@ToyActionButton
-                        leaving = true
-                        scope.launch {
-                            hopY.animateTo(-14f, tween(110))
-                            hopY.animateTo(0f, tween(140))
-                            onNext()
-                        }
-                    },
-                    modifier = Modifier
-                        .focusRequester(nextFocus)
-                        .height(54.dp)
-                        .width(164.dp)
-                )
-            }
-            Spacer(modifier = Modifier.height(6.dp))
-            RemoteGuideBar(hints = strings.guideIntroCompact)
+        RemoteGuideBar(hints = listOf("● OK", "▲ 🔊", "↩"))
+    }
+}
+
+@Composable
+private fun StorybookSheepBarnCanvas(modifier: Modifier = Modifier) {
+    Canvas(modifier = modifier) {
+        val w = size.width
+        val h = size.height
+
+        drawOval(
+            color = Color(0xFF4A7856).copy(alpha = 0.16f),
+            topLeft = Offset(w * 0.12f, h * 0.86f),
+            size = Size(w * 0.76f, h * 0.10f)
+        )
+
+        // 红色温暖木屋墙体
+        drawRoundRect(
+            color = Color(0xFFE55B5B),
+            topLeft = Offset(w * 0.16f, h * 0.38f),
+            size = Size(w * 0.68f, h * 0.50f),
+            cornerRadius = CornerRadius(14f, 14f)
+        )
+
+        // 白色三角屋顶描边 + 深红屋顶
+        val roof = Path().apply {
+            moveTo(w * 0.50f, h * 0.12f)
+            lineTo(w * 0.08f, h * 0.43f)
+            lineTo(w * 0.92f, h * 0.43f)
+            close()
         }
+        drawPath(path = roof, color = Color(0xFFB83B3B))
+        drawLine(
+            color = Color(0xFFFFFDF8),
+            start = Offset(w * 0.50f, h * 0.13f),
+            end = Offset(w * 0.10f, h * 0.42f),
+            strokeWidth = 7f,
+            cap = StrokeCap.Round
+        )
+        drawLine(
+            color = Color(0xFFFFFDF8),
+            start = Offset(w * 0.50f, h * 0.13f),
+            end = Offset(w * 0.90f, h * 0.42f),
+            strokeWidth = 7f,
+            cap = StrokeCap.Round
+        )
+
+        // 木屋拱形小门
+        drawRoundRect(
+            color = Color(0xFFFFFDF8),
+            topLeft = Offset(w * 0.34f, h * 0.52f),
+            size = Size(w * 0.32f, h * 0.36f),
+            cornerRadius = CornerRadius(18f, 18f)
+        )
+        drawRoundRect(
+            color = Color(0xFF8D5B38),
+            topLeft = Offset(w * 0.38f, h * 0.56f),
+            size = Size(w * 0.24f, h * 0.32f),
+            cornerRadius = CornerRadius(14f, 14f)
+        )
     }
 }
 
@@ -720,7 +816,7 @@ private fun NumberOptionRow(
             }
             LaunchedEffect(isCelebrating) {
                 if (isCelebrating) {
-                    celebrateHop.animateTo(-14f, tween(130))
+                    celebrateHop.animateTo(-18f, tween(140))
                     celebrateHop.animateTo(0f, spring(dampingRatio = Spring.DampingRatioMediumBouncy))
                 } else {
                     celebrateHop.snapTo(0f)

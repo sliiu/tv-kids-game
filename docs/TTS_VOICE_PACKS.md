@@ -32,9 +32,12 @@ Code: `TtsVoicePackStorage`, `TtsVoicePackDownloader`, `PiperSherpaSpeaker`.
 # English (downloads vits-piper-en_US-lessac-medium, outputs /tmp/tts_en_v1.zip, and updates voice_packs.json)
 ./scripts/pack_en_tts.sh
 
-# Upload to GitHub Release tag tts-packs-v1
+# Upload to GitHub Release tag tts-packs-v1, then mirror the same zip to Aliyun OSS
 gh release upload tts-packs-v1 /tmp/tts_en_v1.zip --clobber
+OSS_TTS_BUCKET=oss://your-bucket/tts OSS_TTS_PUBLIC_BASE=https://your-bucket.oss-cn-hangzhou.aliyuncs.com/tts ./scripts/sync_tts_oss.sh
 ```
+
+The TV races the OSS URL against the GitHub URL with a 32KB ranged read and remembers the winner for 7 days. Proxy URLs stay as fallbacks and are not raced. Put the OSS URL in `downloadUrl` and keep the GitHub URL in `downloadUrls`. A catalog change still needs a new APK.
 
 ## Publishing a pack (maintainers)
 
@@ -59,7 +62,7 @@ gh release upload tts-packs-v1 /tmp/tts_en_v1.zip --clobber
 | Situation | Speech for fixed cues | Speech for dynamic text |
 |-----------|------------------------|-------------------------|
 | No pack, has `res/raw` | MP3 | System TTS (or silent if no engine) |
-| Pack downloaded | MP3 | Piper via sherpa-onnx (`PiperSherpaSpeaker`) |
+| Pack downloaded | MP3 | Piper via sherpa-onnx (`PiperSherpaSpeaker`). If PCM is empty, fall through to system TTS — do not treat “pack on disk” as success. sherpa-onnx 2.x ignores `vits dataDir`; dynamic speech needs `phoneme_codepoints` or a 1.x engine. |
 
 `TtsVoicePackDownloader.needsDownload(language)` is true when a URL is set and files are missing. Rapid D-pad focus changes cancel stale queued synthesis tasks so audio never lags behind the cursor.
 

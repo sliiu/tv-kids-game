@@ -17,8 +17,8 @@ android {
         // 适配低版本 Android TV（Android 5.0 Lollipop / API 21 起）
         minSdk = 21
         targetSdk = 35
-        versionCode = 4
-        versionName = "1.2.1"
+        versionCode = 5
+        versionName = "1.2.2"
         vectorDrawables {
             useSupportLibrary = true
         }
@@ -81,7 +81,34 @@ dependencies {
     implementation(libs.androidx.tv.material)
     debugImplementation(libs.androidx.compose.ui.tooling)
 
+    implementation(libs.kotlinx.coroutines.core)
+
     testImplementation(libs.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.robolectric)
     testImplementation(libs.androidx.test.core)
+}
+
+// Resource shrinking used to drop getIdentifier()-only mp3s. Fail the release APK if cues vanish.
+tasks.register("checkReleaseVoiceRaw") {
+    dependsOn("packageRelease")
+    doLast {
+        val dir = layout.buildDirectory.dir("outputs/apk/release").get().asFile
+        val apk = dir.listFiles()?.firstOrNull { it.name.endsWith(".apk") }
+            ?: error("No release APK under ${dir.absolutePath}")
+        val script = rootProject.file("scripts/check_apk_voice_raw.sh")
+        val proc = ProcessBuilder("bash", script.absolutePath, apk.absolutePath)
+            .directory(rootProject.projectDir)
+            .inheritIO()
+            .start()
+        val code = proc.waitFor()
+        if (code != 0) {
+            throw GradleException("Voice cue check failed for ${apk.name} (exit $code)")
+        }
+    }
+}
+afterEvaluate {
+    tasks.named("assembleRelease").configure {
+        finalizedBy("checkReleaseVoiceRaw")
+    }
 }

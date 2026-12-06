@@ -32,9 +32,12 @@
 # 英文（下载 vits-piper-en_US-lessac-medium，产出 /tmp/tts_en_v1.zip 并自动回填 voice_packs.json）
 ./scripts/pack_en_tts.sh
 
-# 上传到 GitHub Release (tag: tts-packs-v1)
+# 上传到 GitHub Release (tag: tts-packs-v1)，再把同一份 zip 同步到阿里云 OSS
 gh release upload tts-packs-v1 /tmp/tts_en_v1.zip --clobber
+OSS_TTS_BUCKET=oss://your-bucket/tts OSS_TTS_PUBLIC_BASE=https://your-bucket.oss-cn-hangzhou.aliyuncs.com/tts ./scripts/sync_tts_oss.sh
 ```
+
+电视会同时请求 OSS 和 GitHub 的前 32KB，谁先返回就用谁，结果记住 7 天。代理地址只作兜底，不参与竞速。把 OSS 地址放进 `downloadUrl`，GitHub 地址留在 `downloadUrls`。改了清单仍要发一版新 APK。
 
 ## 维护者发语音包步骤
 

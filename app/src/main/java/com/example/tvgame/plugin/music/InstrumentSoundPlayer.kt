@@ -7,6 +7,7 @@ import android.media.AudioManager
 import android.media.AudioTrack
 import android.media.SoundPool
 import android.os.Build
+import com.example.tvgame.audio.VoiceRawResources
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -53,7 +54,12 @@ class InstrumentSoundPlayer(context: Context) {
         }
         InstrumentType.entries.forEach { type ->
             val resName = type.rawAssetName
-            val resId = appContext.resources.getIdentifier(resName, "raw", appContext.packageName)
+            val mapped = VoiceRawResources.id(resName)
+            val resId = if (mapped != 0) {
+                mapped
+            } else {
+                appContext.resources.getIdentifier(resName, "raw", appContext.packageName)
+            }
             if (resId != 0) {
                 loaded[type] = soundPool.load(appContext, resId, 1)
             }

@@ -135,7 +135,7 @@ When the user says there is **no voice**, **no read-aloud**, or **only a beep wh
 
 | What they report | Likely cause | What to do first |
 |------------------|--------------|------------------|
-| Short **beep** on focus, but no welcome / question voice | Media volume OK; **narration** path broken (old APK without `res/raw`, or system **TTS** not ready) | Sideload **current latest Release** (plays bundled MP3 when present), or install a **Chinese TTS engine** |
+| Short **beep** on focus, but no welcome / question voice | Media volume OK; **narration** path broken. **v1.2.1 and older release APKs dropped `res/raw` mp3s** (`shrinkResources` + `getIdentifier`). Piper pack on disk can still be silent: **sherpa-onnx 2.x ignores `vits dataDir`**. | Sideload **current latest Release** (≥ 1.2.2: bundled zh/en MP3s). Do **not** stop at “install system TTS” if they already have a Piper pack. |
 | No beep and no voice | **Media / video volume** muted | Raise TV **media** volume, then retest |
 | One language silent | Missing `res/raw` for that lang + no TTS data | Try **Simplified Chinese**; add voice files or language pack |
 

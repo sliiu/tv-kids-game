@@ -8,8 +8,18 @@ import com.example.tvgame.i18n.AppLanguage
  */
 interface EmbeddedPiperSpeaker {
     fun isReady(language: AppLanguage): Boolean
-    /** Returns true if synthesis was started (model present). Playback is async. */
-    fun speak(text: String, language: AppLanguage): Boolean
+
+    /**
+     * Queue synthesis. Returns true if a model is present and work was scheduled.
+     * Playback is async. [onFailure] runs on the main thread when PCM is empty or
+     * synthesis throws — callers must then fall through to the next speech layer.
+     */
+    fun speak(
+        text: String,
+        language: AppLanguage,
+        onFailure: (() -> Unit)? = null
+    ): Boolean
+
     fun stop() {}
     fun release() {}
 }

@@ -73,6 +73,11 @@ jobs:
           echo "bytes=$(wc -c < "$DEST")" >> "$GITHUB_OUTPUT"
         id: apk
 
+      - name: Require bundled VoiceCue mp3s in the release APK
+        run: |
+          chmod +x scripts/check_apk_voice_raw.sh
+          ./scripts/check_apk_voice_raw.sh "${{ steps.apk.outputs.apk }}"
+
       - name: Build debug APK
         run: >
           ./gradlew :app:assembleDebug
@@ -104,6 +109,8 @@ jobs:
 
             - **Recommended:** `${{ steps.apk.outputs.apk }}` — `release` build (minified), signed for sideload with the standard debug key (`adb install -r`).
             - **Alternative:** `tv-kids-game-${{ steps.meta.outputs.tag }}-debug.apk` — faster iteration, matches `./scripts/install_debug_apk.sh`.
+
+            **Voice:** welcome / island / feedback lines are **bundled `res/raw` MP3s** (no system TTS, no Piper pack). Optional Piper packs only cover **dynamic** question text.
 
             ```bash
             adb install -r tv-kids-game-${{ steps.meta.outputs.tag }}.apk
