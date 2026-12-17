@@ -12,32 +12,32 @@ window.TVGAME_LOCALES = {
     zh: {
       title: "魔法森林探险 · Android TV / 平板 / 手机 3D 绘本早教剧场（2–6 岁）",
       description:
-        "支持客厅电视遥控器与 Android 平板/手机直觉触控的 2.5D 立体绘本早教应用：九大主题岛+外置太空岛热扩展、四阶 120 天（330 节）螺旋课程、2,967 条离线双语配音与 Agent 一键安装。",
+        "支持客厅电视遥控器、语音作答与 Android 平板/手机直觉触控的 2.5D 立体绘本早教应用：题目可说「左边」「第一个」（随界面语言识别）、九大主题岛+外置太空岛热扩展、四阶 120 天（330 节）螺旋课程、2,967 条离线双语配音与 Agent 一键安装。",
     },
     en: {
       title: "Magic Forest Quest · Tactile Picture-Book Learning for Android TV, Tablet & Phone (Ages 2–6)",
       description:
-        "Tactile 2.5D picture-book learning app for Android TV, Tablets & Phones (ages 2–6): 9 built-in islands + external Space Island expansion, 120-day (330-part) spiral curriculum, 15 theater engines, 17 talking stickers, and 2,967 offline neural voice cues.",
+        "Tactile 2.5D picture-book learning app for Android TV, Tablets & Phones (ages 2–6): speak “left” or “the first one” in the current UI language, 9 built-in islands + external Space Island expansion, 120-day (330-part) spiral curriculum, 15 theater engines, 17 talking stickers, and 2,967 offline neural voice cues.",
     },
     ja: {
       title: "魔法の森ぼうけん · Android TV・タブレット・スマホ対応 3D絵本知育（2〜6歳）",
       description:
-        "Android TV（リモコン）とAndroidタブレット・スマホ（タッチ操作）に対応した2〜6歳向け3Dクレイ絵本知育アプリ。9つのテーマ島＋外付け宇宙島拡張、120日スパイラルカリキュラム、2,967件のオフライン音声。",
+        "Android TV（リモコン）とAndroidタブレット・スマホ（タッチ操作）に対応した2〜6歳向け3Dクレイ絵本知育アプリ。画面の言語で「左」「いちばん」と答える音声回答、9つのテーマ島＋外付け宇宙島拡張、120日スパイラルカリキュラム、2,967件のオフライン音声。",
     },
     ko: {
       title: "마법 숲 탐험 · Android TV · 태블릿 · 스마트폰 3D 클레이 그림책 유아 교육 (2–6세)",
       description:
-        "Android TV 리모컨과 안드로이드 태블릿·스마트폰 터치를 모두 지원하는 2–6세 3D 그림책 학습 앱. 9개 테마 섬 + 외부 우주섬 확장, 120일(330단계) 나선형 커리큘럼, 2,967개 오프라인 음성.",
+        "Android TV 리모컨과 안드로이드 태블릿·스마트폰 터치를 모두 지원하는 2–6세 3D 그림책 학습 앱. 화면 언어로 「왼쪽」「첫번째」라고 말해 답하기, 9개 테마 섬 + 외부 우주섬 확장, 120일(330단계) 나선형 커리큘럼, 2,967개 오프라인 음성.",
     },
     es: {
       title: "Aventura en el Bosque Mágico · Android TV, Tablet y Móvil Educativo 3D (2–6 años)",
       description:
-        "App educativa 3D estilo cuento para Android TV, tablets y móviles Android (2–6 años): 9 islas + Isla Espacial externa, plan de 120 días y 2.967 pistas de voz sin conexión.",
+        "App educativa 3D estilo cuento para Android TV, tablets y móviles Android (2–6 años): responde diciendo “izquierda” o “el primero” en el idioma de la app, 9 islas + Isla Espacial externa, plan de 120 días y 2.967 pistas de voz sin conexión.",
     },
     fr: {
       title: "Aventure Forêt Magique · Éveil 3D sur Android TV, Tablette et Mobile (2–6 ans)",
       description:
-        "Application éducative 3D pâte à modeler pour Android TV, tablettes et téléphones Android (2–6 ans) : 9 îles intégrées + Île Spatiale externe, parcours de 120 jours et 2 967 voix hors ligne.",
+        "Application éducative 3D pâte à modeler pour Android TV, tablettes et téléphones Android (2–6 ans) : réponds en disant « gauche » ou « le premier » dans la langue de l’app, 9 îles intégrées + Île Spatiale externe, parcours de 120 jours et 2 967 voix hors ligne.",
     },
   },
   ui: {
@@ -48,7 +48,7 @@ window.TVGAME_LOCALES = {
       heroBadge: "Android TV · 平板 · 手机 · 2–6 岁",
       heroTitle: "把电视、平板与手机，变成立体绘本早教森林",
       heroLead:
-        "面向 2–6 岁儿童的 2.5D 立体绘本互动早教剧场——客厅大屏支持纯遥控器远距护眼畅玩，Android 平板与手机支持全面屏自适应与直觉点按触控：九大内置主题岛 + 外置「太空岛」热扩展、四阶 120 天（330 节）螺旋课、9 语界面与 2,967 条离线双语自然配音。",
+        "面向 2–6 岁儿童的 2.5D 立体绘本互动早教剧场——客厅大屏支持遥控器远距护眼畅玩，题目播完后可说「左边」「第一个」作答（随当前界面语言识别）；Android 平板与手机支持全面屏自适应与直觉点按触控：九大内置主题岛 + 外置「太空岛」热扩展、四阶 120 天（330 节）螺旋课、9 语界面与 2,967 条离线双语自然配音。",
       ctaAgent: "复制到 Agent（自动装电视）",
       ctaDownloadApk: "下载 APK（手机/平板/TV）",
       ctaPromo: "观看 60fps 宣传片",
@@ -113,7 +113,10 @@ window.TVGAME_LOCALES = {
       featuresTitle: "全端自适应 · 为客厅大屏、平板与家庭共学打造",
       f1Title: "15 套剧场引擎（遥控器 + 触屏双原生）",
       f1Body:
-        "十大数理逻辑律动剧场 + 五大「认 → 跟 → 测」三幕式百科剧场；电视端针对遥控器方向键与 OK 打磨，手机与平板自适应全面屏挖孔避让、3D 积木按压反馈、气泡点击重听与迷宫多维触控。",
+        "十大数理逻辑律动剧场 + 五大「认 → 跟 → 测」三幕式百科剧场；电视端针对遥控器方向键与 OK 打磨，手机与平板自适应全面屏挖孔避让、3D 积木按压反馈、气泡点击重听与迷宫多维触控。测一测关卡也可语音点选。",
+      f5Title: "语音作答（随界面语言识别）",
+      f5Body:
+        "题目播完后可以说「左边」「中间」「第一个」作答，口语停顿、语气词与口音都有容错；只匹配当前界面语言，避免中英混听误触。遥控器数字键 1–5 同样可选。",
       f2Title: "2,967 条离线神经配音（Lite / Full）",
       f2Body:
         "苏瑶（Serena）温柔双语声线 + O(1) 内存哈希零卡顿播报；Lite 版（约 25–26 MiB）支持 OSS+GitHub 双源竞速按需分包，Full 版全量纯离线内置，并配 Piper 动态 TTS。",
@@ -275,7 +278,7 @@ window.TVGAME_LOCALES = {
       heroStatCurriculum: "120 天 · 330 节课",
       heroStatVoice: "9 语界面 · 2,967 条离线配音",
       heroStatOpen: "MIT 开源",
-      remoteHint: "电视遥控器方向键 / OK · 平板与手机直觉触控",
+      remoteHint: "遥控器 / OK · 说「左边」「第一个」 · 触控",
       featuresEyebrow: "核心架构与守护",
       externalEyebrow: "免重装内容热扩展",
       tutorialEyebrow: "Agent 一键工作流",
@@ -289,7 +292,7 @@ window.TVGAME_LOCALES = {
       heroBadge: "Android TV · Tablet · Phone · Ages 2–6",
       heroTitle: "A Tactile Picture-Book Forest on TV, Tablet & Phone",
       heroLead:
-        "An eye-friendly, tactile 2.5D picture-book learning theater for ages 2–6—couch D-pad remote play on Android TV plus cutout-safe adaptive touch on Android tablets & phones: 9 built-in islands + external Space Island hot-expansion, a 4-tier 120-day (330-part) spiral curriculum, 9 UI languages, and 2,967 offline neural voice cues.",
+        "An eye-friendly, tactile 2.5D picture-book learning theater for ages 2–6—couch D-pad remote play on Android TV, spoken answers like “left” or “the first one” in the current UI language, plus cutout-safe adaptive touch on Android tablets & phones: 9 built-in islands + external Space Island hot-expansion, a 4-tier 120-day (330-part) spiral curriculum, 9 UI languages, and 2,967 offline neural voice cues.",
       ctaAgent: "Copy Prompt for Agent",
       ctaDownloadApk: "Download APK",
       ctaPromo: "Watch 60fps Promo",
@@ -354,7 +357,10 @@ window.TVGAME_LOCALES = {
       featuresTitle: "Adaptive Across Living-Room TVs, Tablets & Phones",
       f1Title: "15 Theater Engines (Remote + Touch Native)",
       f1Body:
-        "10 math, logic & rhythm stages plus 5 three-act (Meet → Follow → Quiz) science worlds—crafted for D-pad remotes on TV and squishy 3D toy-block touch, tap-to-replay bubbles, and swipe/tap controls on Android tablets & phones.",
+        "10 math, logic & rhythm stages plus 5 three-act (Meet → Follow → Quiz) science worlds—crafted for D-pad remotes on TV and squishy 3D toy-block touch, tap-to-replay bubbles, and swipe/tap controls on Android tablets & phones. Quiz rounds also accept spoken picks.",
+      f5Title: "Speak the Answer (UI-Language Aware)",
+      f5Body:
+        "After the prompt, say “left”, “the middle one”, or “the first one” in the current UI language. Fuzzy matching absorbs fillers and ASR noise; other languages will not fire. Number keys 1–5 on the remote still work.",
       f2Title: "2,967 Offline Neural Cues (Lite / Full)",
       f2Body:
         "Warm Serena bilingual neural voice with O(1) memory indexing. Lite (~25–26 MiB) streams on-demand packs via OSS+GitHub dual-CDN racing; Full (~81–82 MiB) bundles all 2,967 cues offline, plus Piper dynamic TTS.",
@@ -516,7 +522,7 @@ window.TVGAME_LOCALES = {
       heroStatCurriculum: "120 Days · 330 Parts",
       heroStatVoice: "9 Languages · 2,967 Cues",
       heroStatOpen: "MIT Open Source",
-      remoteHint: "TV Remote D-pad & OK · Direct Touch on Tablet & Phone",
+      remoteHint: "D-pad / OK · Say “left” or “first” · Touch",
       featuresEyebrow: "Architecture & Family Care",
       externalEyebrow: "Zero-Reinstall Hot Expansion",
       tutorialEyebrow: "Agent Workflow",
@@ -535,7 +541,13 @@ const localizedOverrides = {
     heroBadge: "Android TV · タブレット · スマホ · 2〜6歳",
     heroTitle: "テレビもタブレットも 3D クレイ絵本の森に",
     heroLead:
-      "2〜6歳向け 3D 絵本風知育シアター（テレビのリモコン操作とAndroidタブレット・スマホのタッチ操作に両対応）：9つの内蔵テーマ島＋外付け「宇宙の島」拡張、4段階・120日（330パート）のカリキュラム、9言語UIと2,967件のオフライン音声。",
+      "2〜6歳向け 3D 絵本風知育シアター（テレビのリモコン操作とAndroidタブレット・スマホのタッチ操作に両対応）。案内のあと、画面の言語で「左」「いちばん」と答えて選べます：9つの内蔵テーマ島＋外付け「宇宙の島」拡張、4段階・120日（330パート）のカリキュラム、9言語UIと2,967件のオフライン音声。",
+    f1Body:
+      "数理・論理・リズムの10ステージと、見て→まねて→クイズの3幕百科5ワールド。テレビは十字キーとOK、タブレットとスマホはタッチ・再生バブル・迷路スワイプ。クイズは声でも選べます。",
+    f5Title: "声で答える（画面の言語に合わせる）",
+    f5Body:
+      "案内のあと、「左」「まんなか」「いちばん」など、いまの画面言語で答えられます。言いよどみや認識のゆれに強く、他の言語では反応しません。リモコンの数字キー 1–5 でも選べます。",
+    remoteHint: "十字キー / OK · 「左」「いちばん」 · タッチ",
     ctaAgent: "Agent にコピー",
     ctaDownloadApk: "APK をダウンロード",
     ctaPromo: "60fps 紹介映像を見る",
@@ -583,7 +595,13 @@ const localizedOverrides = {
     heroBadge: "Android TV · 태블릿 · 스마트폰 · 2–6세",
     heroTitle: "거실 TV와 태블릿·폰을 3D 그림책 숲으로",
     heroLead:
-      "2–6세 맞춤형 3D 클레이 그림책 학습 극장(TV 리모컨 조작 및 안드로이드 태블릿·스마트폰 터치 완벽 지원): 9개 기본 테마 섬 + 외부 '우주섬' 핫 확장, 4단계 120일(330파트) 커리큘럼, 9개 언어 UI와 2,967개 오프라인 음성.",
+      "2–6세 맞춤형 3D 클레이 그림책 학습 극장(TV 리모컨 조작 및 안드로이드 태블릿·스마트폰 터치 완벽 지원). 안내가 끝나면 화면 언어로 「왼쪽」「첫번째」라고 말해 고를 수 있습니다: 9개 기본 테마 섬 + 외부 '우주섬' 핫 확장, 4단계 120일(330파트) 커리큘럼, 9개 언어 UI와 2,967개 오프라인 음성.",
+    f1Body:
+      "수리·논리·리듬 10개 무대와 보고→따라하기→퀴즈 3막 백과 5개 월드. TV는 방향키와 OK, 태블릿·폰은 터치·다시듣기 말풍선·미로 스와이프. 퀴즈는 말로도 고를 수 있습니다.",
+    f5Title: "말로 답하기 (화면 언어에 맞춤)",
+    f5Body:
+      "안내가 끝나면 현재 UI 언어로 「왼쪽」「가운데」「첫번째」라고 말하면 됩니다. 군더더기·발음 차이를 허용하고 다른 언어는 반응하지 않습니다. 리모컨 숫자 1–5도 그대로 쓸 수 있습니다.",
+    remoteHint: "방향키 / OK · 「왼쪽」「첫번째」 · 터치",
     ctaAgent: "Agent에 복사",
     ctaDownloadApk: "APK 다운로드",
     ctaPromo: "60fps 홍보 영상 보기",
@@ -631,7 +649,13 @@ const localizedOverrides = {
     heroBadge: "Android TV · Tablet · Móvil · 2–6 años",
     heroTitle: "Un bosque 3D de cuento en TV, tablet y móvil",
     heroLead:
-      "Teatro educativo 3D para Android TV (mando) y tablets/móviles Android (táctil): 9 islas temáticas + Isla Espacial externa, plan espiral de 120 días (330 partes), 9 idiomas y 2.967 pistas de voz sin conexión.",
+      "Teatro educativo 3D para Android TV (mando) y tablets/móviles Android (táctil). Tras la consigna puedes decir “izquierda” o “el primero” en el idioma de la app: 9 islas temáticas + Isla Espacial externa, plan espiral de 120 días (330 partes), 9 idiomas y 2.967 pistas de voz sin conexión.",
+    f1Body:
+      "10 escenarios de mates, lógica y ritmo más 5 mundos de ciencia en tres actos (ver → seguir → quiz). Mando D-pad en TV y toque de bloques 3D, burbujas para repetir y deslizamientos en laberintos. Los quizzes también aceptan la voz.",
+    f5Title: "Responder con la voz (según el idioma de la app)",
+    f5Body:
+      "Tras la consigna, di “izquierda”, “el del medio” o “el primero” en el idioma actual. Tolera muletillas y ruido de reconocimiento, y no reacciona a otros idiomas. Las teclas 1–5 del mando siguen valiendo.",
+    remoteHint: "D-pad / OK · Di “izquierda” · Táctil",
     ctaAgent: "Copiar para Agent",
     ctaDownloadApk: "Descargar APK",
     ctaPromo: "Ver vídeo 60fps",
@@ -674,7 +698,13 @@ const localizedOverrides = {
     heroBadge: "Android TV · Tablette · Mobile · 2–6 ans",
     heroTitle: "Une forêt éducative 3D sur TV, tablette et mobile",
     heroLead:
-      "Théâtre d’éveil 3D sur Android TV (télécommande) et tablettes/téléphones Android (tactile) : 9 îles intégrées + Île Spatiale externe, parcours de 120 jours (330 parties), 9 langues et 2 967 voix hors ligne.",
+      "Théâtre d’éveil 3D sur Android TV (télécommande) et tablettes/téléphones Android (tactile). Après la consigne, dis « gauche » ou « le premier » dans la langue affichée : 9 îles intégrées + Île Spatiale externe, parcours de 120 jours (330 parties), 9 langues et 2 967 voix hors ligne.",
+    f1Body:
+      "10 scènes de maths, logique et rythme plus 5 mondes scientifiques en trois actes (voir → suivre → quiz). D-pad TV et toucher de cubes 3D, bulles pour réécouter et labyrinthes au doigt. Les quiz acceptent aussi la voix.",
+    f5Title: "Répondre à la voix (selon la langue de l’app)",
+    f5Body:
+      "Après la consigne, dis « à gauche », « celui du milieu » ou « le premier » dans la langue affichée. La reconnaissance tolère les hésitations et n’écoute pas les autres langues. Les touches 1–5 de la télécommande restent disponibles.",
+    remoteHint: "D-pad / OK · Dis « gauche » · Tactile",
     ctaAgent: "Copier pour Agent",
     ctaDownloadApk: "Télécharger l’APK",
     ctaPromo: "Voir la vidéo 60fps",

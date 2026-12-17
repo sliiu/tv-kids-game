@@ -50,6 +50,8 @@ import com.example.tvgame.i18n.AppLanguage
 import com.example.tvgame.i18n.AppStringsProvider
 import com.example.tvgame.ui.components.RemoteGuideBar
 import com.example.tvgame.ui.components.ToyFocusCard
+import com.example.tvgame.voice.VoiceAnswerMatcher
+import com.example.tvgame.voice.VoiceChoiceGroup
 import com.example.tvgame.ui.theme.AdaptiveStorybookViewport
 import com.example.tvgame.ui.theme.CreamCard
 import com.example.tvgame.ui.theme.FocusRingGold
@@ -204,6 +206,7 @@ fun EyeCareRestScreen(
                         )
                     }
                     Spacer(modifier = Modifier.height(16.dp))
+                    VoiceChoiceGroup(enabled = true) {
                     Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
                         options.forEachIndexed { idx, value ->
                             ToyFocusCard(
@@ -214,6 +217,7 @@ fun EyeCareRestScreen(
                                 depthColor = Color(0xFFD7CEB8),
                                 cornerRadius = 22.dp,
                                 focusedScale = 1.12f,
+                                voiceAliases = VoiceAnswerMatcher.numericAliases(value, language),
                                 onFocused = { audioManager.playFocusTick() },
                                 onSelected = {
                                     if (value == answer) {
@@ -239,6 +243,7 @@ fun EyeCareRestScreen(
                                 }
                             }
                         }
+                    }
                     }
                 }
             }

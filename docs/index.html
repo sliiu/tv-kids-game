@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="Tactile 2.5D picture-book learning app for Android TV, Tablets & Phones (ages 2–6): 9 themed islands + external Space Island expansion, 120-day spiral curriculum, 2,967 offline bilingual neural voice cues, and Agent-assisted setup."
+      content="Tactile 2.5D picture-book learning app for Android TV, Tablets & Phones (ages 2–6): speak “left” or “the first one” in the current UI language, 9 themed islands + external Space Island expansion, 120-day spiral curriculum, 2,967 offline bilingual neural voice cues, and Agent-assisted setup."
     />
     <meta name="github-repo" content="https://github.com/sliiu/tv-kids-game" />
     <link rel="canonical" href="https://forest.sliiu.app/" />
@@ -13,7 +13,7 @@
     <meta property="og:title" content="Magic Forest Quest · Tactile Picture-Book Learning for Android TV, Tablet & Phone (Ages 2–6)" />
     <meta
       property="og:description"
-      content="Couch D-pad remote on Android TV + direct touch on Android Tablets & Phones. 9+ themed islands, 4-tier 120-day (330-part) spiral curriculum, 17 talking stickers, and 2,967 offline neural voice cues."
+      content="Couch D-pad remote on Android TV + direct touch on Android Tablets & Phones + spoken answers in the current UI language. 9+ themed islands, 4-tier 120-day (330-part) spiral curriculum, 17 talking stickers, and 2,967 offline neural voice cues."
     />
     <meta property="og:image" content="https://forest.sliiu.app/assets/magic-forest-splash.jpg" />
     <meta property="og:type" content="website" />
@@ -106,6 +106,12 @@
         <path d="M11 5 6 9H3v6h3l5 4V5Z" />
         <path d="M15.5 8.5a5 5 0 0 1 0 7" />
         <path d="M18.5 5.5a9 9 0 0 1 0 13" />
+      </symbol>
+      <symbol id="i-mic" viewBox="0 0 24 24">
+        <rect x="9" y="3" width="6" height="11" rx="3" />
+        <path d="M6.5 11.5a5.5 5.5 0 0 0 11 0" />
+        <path d="M12 17v3.5" />
+        <path d="M8.5 20.5h7" />
       </symbol>
       <symbol id="i-eye" viewBox="0 0 24 24">
         <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
@@ -202,7 +208,7 @@
             <img src="assets/magic-forest-icon-512.png" alt="" width="96" height="96" />
           </div>
           <div class="tv-remote-hint" data-i18n="remoteHint">
-            方向键移动 · OK 确认 · 返回键退出
+            遥控器 / OK · 说「左边」「第一个」 · 触控
           </div>
         </div>
       </section>
@@ -395,6 +401,13 @@
             </div>
             <h3 data-i18n="f1Title">1</h3>
             <p data-i18n="f1Body"></p>
+          </article>
+          <article class="card feature-card">
+            <div class="feature-icon feature-icon-coral">
+              <svg class="icon" aria-hidden="true"><use href="#i-mic"></use></svg>
+            </div>
+            <h3 data-i18n="f5Title">语音作答</h3>
+            <p data-i18n="f5Body"></p>
           </article>
           <article class="card feature-card">
             <div class="feature-icon feature-icon-gold">

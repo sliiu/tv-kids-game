@@ -68,6 +68,7 @@ import com.example.tvgame.ui.components.StorybookTvScaffold
 import com.example.tvgame.ui.components.TeachStageStep
 import com.example.tvgame.ui.components.TeachStageStrip
 import com.example.tvgame.ui.components.ToyFocusCard
+import com.example.tvgame.voice.VoiceChoiceGroup
 import com.example.tvgame.ui.components.draw3DPinecone
 import com.example.tvgame.ui.components.drawClayRoundBlock
 import com.example.tvgame.ui.components.drawClaySphere
@@ -527,6 +528,7 @@ fun PineconeConservationScreen(
                 }
 
                 key(sessionSeed, roundIdx) {
+                    VoiceChoiceGroup(enabled = !isTransitioning) {
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(28.dp, Alignment.CenterHorizontally),
                         verticalAlignment = Alignment.CenterVertically
@@ -603,6 +605,7 @@ fun PineconeConservationScreen(
                                 }
                             }
                         }
+                    }
                     }
                 }
 
@@ -837,6 +840,7 @@ private fun FruitStallCompare78Screen(
                 )
 
                 key(sessionSeed, stepPtr, currentRound.id) {
+                    VoiceChoiceGroup(enabled = !isTransitioning) {
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(38.dp, Alignment.CenterHorizontally),
                         verticalAlignment = Alignment.CenterVertically
@@ -935,6 +939,7 @@ private fun FruitStallCompare78Screen(
                             }
                         }
                     }
+                    }
                 }
 
                 RemoteGuideBar(hints = strings.guidePlayCompact)
@@ -975,6 +980,7 @@ private fun FruitStallCompare78Screen(
                 )
 
                 key(sessionSeed, stepPtr, currentRound.id) {
+                    VoiceChoiceGroup(enabled = !isTransitioning) {
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(28.dp, Alignment.CenterHorizontally),
                         verticalAlignment = Alignment.CenterVertically
@@ -1051,6 +1057,7 @@ private fun FruitStallCompare78Screen(
                                 }
                             }
                         }
+                    }
                     }
                 }
 
@@ -1424,6 +1431,7 @@ private fun PiagetRowConservationScreen(
                 }
 
                 key(sessionSeed, roundIdx, currentRound.id) {
+                    VoiceChoiceGroup(enabled = !isTransitioning) {
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(24.dp, Alignment.CenterHorizontally),
                         verticalAlignment = Alignment.CenterVertically
@@ -1506,6 +1514,7 @@ private fun PiagetRowConservationScreen(
                                 }
                             }
                         }
+                    }
                     }
                 }
 

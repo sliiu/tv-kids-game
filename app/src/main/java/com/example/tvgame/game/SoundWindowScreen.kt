@@ -89,6 +89,7 @@ import com.example.tvgame.ui.components.StorybookTvScaffold
 import com.example.tvgame.ui.components.TeachStageStep
 import com.example.tvgame.ui.components.TeachStageStrip
 import com.example.tvgame.ui.components.ToyFocusCard
+import com.example.tvgame.voice.VoiceChoiceGroup
 import com.example.tvgame.ui.components.drawClayOval
 import com.example.tvgame.ui.components.drawClayRoundBlock
 import com.example.tvgame.ui.components.drawClaySphere
@@ -559,6 +560,7 @@ fun SoundWindowScreen(
                 )
 
                 key(sessionSeed, roundIdx, currentRound.id) {
+                    VoiceChoiceGroup(enabled = !isTransitioning && !windowRevealed) {
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(26.dp, Alignment.CenterHorizontally),
                         verticalAlignment = Alignment.CenterVertically
@@ -609,6 +611,7 @@ fun SoundWindowScreen(
                                         pointerMode == GuidedPointerMode.FULL_BOUNCE -> SoundWindowAccent
                                         else -> null
                                     },
+                                    voiceAliases = opt.spokenName.voiceAliases(language),
                                     onFocusStateChanged = { cardFocused = it },
                                     onFocused = {
                                         if (idx == 0 && suppressFirstVoice) {
@@ -704,6 +707,7 @@ fun SoundWindowScreen(
                                 }
                             }
                         }
+                    }
                     }
                 }
 

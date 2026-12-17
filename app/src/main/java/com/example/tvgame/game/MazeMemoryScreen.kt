@@ -76,6 +76,7 @@ import com.example.tvgame.ui.components.StorybookTvScaffold
 import com.example.tvgame.ui.components.TeachStageStep
 import com.example.tvgame.ui.components.TeachStageStrip
 import com.example.tvgame.ui.components.ToyFocusCard
+import com.example.tvgame.voice.VoiceChoiceGroup
 import com.example.tvgame.ui.components.drawClayOval
 import com.example.tvgame.ui.components.drawClayRoundBlock
 import com.example.tvgame.ui.components.drawClaySphere
@@ -979,6 +980,7 @@ private fun SquirrelShopMemoryStage(
                 }
 
                 key(sessionSeed, roundIdx, currentOrder.id) {
+                    VoiceChoiceGroup(enabled = !isTransitioning) {
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(26.dp, Alignment.CenterHorizontally),
                         verticalAlignment = Alignment.CenterVertically
@@ -1058,6 +1060,7 @@ private fun SquirrelShopMemoryStage(
                                 }
                             }
                         }
+                    }
                     }
                 }
 
@@ -1314,6 +1317,7 @@ private fun CodingBearThreeStepStage(
 
                 val targetDir = puzzle.fullProgram[puzzle.missingIndex]
                 key(sessionSeed, roundIdx, puzzle.id) {
+                    VoiceChoiceGroup(enabled = !isRunningCode && filledDir == null) {
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(28.dp, Alignment.CenterHorizontally),
                         verticalAlignment = Alignment.CenterVertically
@@ -1399,6 +1403,7 @@ private fun CodingBearThreeStepStage(
                                 }
                             }
                         }
+                    }
                     }
                 }
 

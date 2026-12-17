@@ -1,8 +1,10 @@
 package com.example.tvgame
 
 import android.content.ComponentCallbacks2
+import android.content.Intent
 import android.os.Build
 import android.os.Bundle
+import android.view.KeyEvent
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -27,6 +29,10 @@ import androidx.lifecycle.LifecycleEventObserver
 import com.example.tvgame.audio.KidsAudioManager
 import com.example.tvgame.audio.LocalKidsAudioManager
 import com.example.tvgame.audio.serena.SerenaAudioPackManager
+import com.example.tvgame.voice.LocalVoiceAnswerController
+import com.example.tvgame.voice.VoiceAnswerController
+import com.example.tvgame.voice.VoiceAnswerSession
+import com.example.tvgame.voice.VoiceSearchIntents
 import com.example.tvgame.data.DailyCurriculum
 import com.example.tvgame.data.DailySessionStep
 import com.example.tvgame.data.KidsProgressStore
@@ -64,9 +70,12 @@ private sealed interface NavRoute {
 }
 
 class MainActivity : ComponentActivity() {
+    private val voiceController = VoiceAnswerController()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         configureTvWindow()
+        consumeVoiceIntent(intent)
 
         GamePluginRegistry.ensureBuiltInRegistered()
         MusicIslandRegistrar.register()
@@ -129,7 +138,16 @@ class MainActivity : ComponentActivity() {
 
             Box(modifier = Modifier.fillMaxSize()) {
                 TvKidsEduTheme {
-                    CompositionLocalProvider(LocalKidsAudioManager provides audioManager) {
+                    CompositionLocalProvider(
+                        LocalKidsAudioManager provides audioManager,
+                        LocalVoiceAnswerController provides voiceController
+                    ) {
+                    VoiceAnswerSession(
+                        controller = voiceController,
+                        language = progress.language,
+                        audioManager = audioManager,
+                        modifier = Modifier.fillMaxSize()
+                    ) {
                     if (showOnboarding) {
                         FirstLaunchOnboardingScreen(
                             audioManager = audioManager,
@@ -370,10 +388,22 @@ class MainActivity : ComponentActivity() {
                         )
                     }
                     }
+                    }
                     AppLaunchSplash(visible = showLaunchSplash)
                 }
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        consumeVoiceIntent(intent)
+    }
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (voiceController.handleKeyEvent(event)) return true
+        return super.dispatchKeyEvent(event)
     }
 
     @Suppress("DEPRECATION")
@@ -405,6 +435,11 @@ class MainActivity : ComponentActivity() {
             window.attributes = lp
         }
         hideSystemBarsImmersive()
+    }
+
+    private fun consumeVoiceIntent(intent: Intent?) {
+        val query = VoiceSearchIntents.extractQuery(intent) ?: return
+        voiceController.submitTranscripts(listOf(query), isFinal = true)
     }
 
     private fun hideSystemBarsImmersive() {

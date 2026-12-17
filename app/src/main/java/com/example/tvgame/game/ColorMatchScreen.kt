@@ -83,6 +83,7 @@ import com.example.tvgame.ui.components.StorybookTvScaffold
 import com.example.tvgame.ui.components.TeachStageStep
 import com.example.tvgame.ui.components.TeachStageStrip
 import com.example.tvgame.ui.components.ToyFocusCard
+import com.example.tvgame.voice.VoiceChoiceGroup
 import com.example.tvgame.ui.components.drawClaySphere
 import com.example.tvgame.ui.theme.CreamBorder
 import com.example.tvgame.ui.theme.CreamCard
@@ -335,6 +336,7 @@ fun ColorMatchScreen(
                 key(questionIndex, currentQuestion.id) {
                     OptionCardsRow(
                         question = currentQuestion,
+                        language = language,
                         scaffold = currentScaffold,
                         showRescueGuide = showRescueGuide,
                         celebratingOptionId = celebratingOptionId,
@@ -1082,6 +1084,7 @@ private fun ContrastMarkCircle(
 @Composable
 private fun OptionCardsRow(
     question: ColorQuestion,
+    language: AppLanguage,
     scaffold: PracticeScaffold,
     showRescueGuide: Boolean,
     celebratingOptionId: String?,
@@ -1101,6 +1104,7 @@ private fun OptionCardsRow(
         runCatching { firstFocusRequester.requestFocus() }
     }
 
+    VoiceChoiceGroup(enabled = !isInputLocked && celebratingOptionId == null) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(28.dp, Alignment.CenterHorizontally),
@@ -1132,6 +1136,9 @@ private fun OptionCardsRow(
                 isCelebrating = celebratingOptionId == option.id,
                 dimmed = dimDistractor,
                 isShaking = wrongShakeOptionId == option.id,
+                voiceAliases = option.spokenLabel.voiceAliases(language) +
+                    option.itemName.voiceAliases(language) +
+                    option.colorName.voiceAliases(language),
                 modifier = cardModifier,
                 onFocused = {
                     if (index == 0 && suppressInitialFocusSpeech) {
@@ -1145,6 +1152,7 @@ private fun OptionCardsRow(
             )
         }
     }
+    }
 }
 
 @Composable
@@ -1156,6 +1164,7 @@ private fun FruitToyCard(
     dimmed: Boolean,
     isShaking: Boolean,
     modifier: Modifier = Modifier,
+    voiceAliases: List<String> = emptyList(),
     onFocused: () -> Unit,
     onSelected: () -> Unit
 ) {
@@ -1218,6 +1227,7 @@ private fun FruitToyCard(
             cornerRadius = 34.dp,
             focusedScale = 1.11f,
             selectedRingColor = ringColor,
+            voiceAliases = voiceAliases,
             onFocusStateChanged = { isCardFocused = it },
             onFocused = onFocused,
             onSelected = onSelected

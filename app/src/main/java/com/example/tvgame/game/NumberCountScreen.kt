@@ -79,6 +79,8 @@ import com.example.tvgame.ui.components.StorybookTvScaffold
 import com.example.tvgame.ui.components.TeachStageStep
 import com.example.tvgame.ui.components.TeachStageStrip
 import com.example.tvgame.ui.components.ToyFocusCard
+import com.example.tvgame.voice.VoiceAnswerMatcher
+import com.example.tvgame.voice.VoiceChoiceGroup
 import com.example.tvgame.ui.theme.CreamBorder
 import com.example.tvgame.ui.theme.CreamCard
 import com.example.tvgame.ui.theme.FocusRingGold
@@ -325,6 +327,7 @@ fun NumberCountScreen(
                 key(questionIndex, currentQuestion.id) {
                     NumberOptionRow(
                         question = currentQuestion,
+                        language = language,
                         scaffold = currentScaffold,
                         showRescueGuide = showRescueGuide,
                         celebratingNumber = celebratingNumber,
@@ -833,6 +836,7 @@ private fun SheepMeadowStage(
 @Composable
 private fun NumberOptionRow(
     question: NumberQuestion,
+    language: AppLanguage,
     scaffold: PracticeScaffold,
     showRescueGuide: Boolean,
     celebratingNumber: Int?,
@@ -854,6 +858,7 @@ private fun NumberOptionRow(
 
     val badgeColors = listOf(Color(0xFFEF6C6C), Color(0xFF3CAED8), Color(0xFF49A87B))
 
+    VoiceChoiceGroup(enabled = !isInputLocked && celebratingNumber == null) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(28.dp, Alignment.CenterHorizontally),
@@ -931,6 +936,7 @@ private fun NumberOptionRow(
                     cornerRadius = 30.dp,
                     focusedScale = 1.11f,
                     selectedRingColor = ringColor,
+                    voiceAliases = VoiceAnswerMatcher.numericAliases(num, language),
                     onFocusStateChanged = { isCardFocused = it },
                     onFocused = {
                         if (idx == 0 && suppressInitialFocusSpeech) {
@@ -991,6 +997,7 @@ private fun NumberOptionRow(
                 }
             }
         }
+    }
     }
 }
 

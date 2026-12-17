@@ -36,11 +36,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -77,6 +79,8 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import com.example.tvgame.audio.LocalKidsAudioManager
 import com.example.tvgame.audio.LocalPromptReplayAction
+import com.example.tvgame.voice.LocalVoiceChoiceRegistrar
+import com.example.tvgame.voice.VoiceChoiceSlot
 import com.example.tvgame.ui.theme.AdaptiveStorybookViewport
 import com.example.tvgame.ui.theme.CreamBorder
 import com.example.tvgame.ui.theme.CreamCard
@@ -397,7 +401,8 @@ private val FocusShadowWarm = Color(0xFF2B2118)
  * - 聚焦时采用高辨识度「暖琥珀金外环 + 内嵌暖白纸感高光边」双层光晕，在 3 米外客厅电视浅色背景下一眼可辨；
  * - 使用 graphicsLayer 硬件加速缩放与上浮，避免焦点切换触发布局重排；
  * - 仅在真正聚焦且设备支持时开启细腻呼吸高光，未聚焦卡片零持续动画开销；
- * - 内置遥控器 OK/Enter/Space 确认防抖，兼容 Android TV 5.0–15 各类固件。
+ * - 内置遥控器 OK/Enter/Space 确认防抖，兼容 Android TV 5.0–15 各类固件；
+ * - 位于 [com.example.tvgame.voice.VoiceChoiceGroup] 内时自动按从左到右登记为语音选项。
  */
 @Composable
 fun ToyFocusCard(
@@ -409,6 +414,7 @@ fun ToyFocusCard(
     selectedRingColor: Color? = null,
     focusBorderColor: Color = FocusRingGold,
     focusShadowColor: Color = FocusShadowWarm,
+    voiceAliases: List<String> = emptyList(),
     onFocusStateChanged: (Boolean) -> Unit = {},
     onFocused: () -> Unit = {},
     onSelected: () -> Unit,
@@ -430,6 +436,20 @@ fun ToyFocusCard(
             lastSelectMs = now
             onSelected()
         }
+    }
+    val selectRef = rememberUpdatedState(triggerSelect)
+    val voiceRegistrar = LocalVoiceChoiceRegistrar.current
+    val voiceSlot = remember(voiceRegistrar) {
+        VoiceChoiceSlot(aliases = voiceAliases, select = { selectRef.value.invoke() })
+    }
+    voiceSlot.aliases = voiceAliases
+    voiceSlot.select = { selectRef.value.invoke() }
+    DisposableEffect(voiceRegistrar, voiceSlot) {
+        if (voiceRegistrar == null) {
+            return@DisposableEffect onDispose { }
+        }
+        voiceRegistrar.register(voiceSlot)
+        onDispose { voiceRegistrar.unregister(voiceSlot) }
     }
 
     val targetScale = when {

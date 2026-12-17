@@ -503,7 +503,7 @@ section[id] {
   position: absolute;
   top: 18px;
   right: -18px;
-  max-width: 240px;
+  max-width: 17.5rem;
   padding: 0.58rem 0.9rem;
   border-radius: 16px;
   background: rgba(255, 250, 240, 0.95);
@@ -889,7 +889,16 @@ section[id] {
 .card-grid {
   display: grid;
   gap: 1.1rem;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(6, 1fr);
+}
+.card-grid > .feature-card {
+  grid-column: span 2;
+}
+.card-grid > .feature-card:nth-child(4) {
+  grid-column: 2 / span 2;
+}
+.card-grid > .feature-card:nth-child(5) {
+  grid-column: 4 / span 2;
 }
 
 .card {
@@ -938,6 +947,10 @@ section[id] {
 .feature-icon-purple {
   color: #7657c7;
   background: #efe9fb;
+}
+.feature-icon-coral {
+  color: #c24d2e;
+  background: #ffe8df;
 }
 
 .card h3 {
@@ -1572,6 +1585,11 @@ section[id] {
   .tier-grid,
   .card-grid {
     grid-template-columns: repeat(2, 1fr);
+  }
+  .card-grid > .feature-card,
+  .card-grid > .feature-card:nth-child(4),
+  .card-grid > .feature-card:nth-child(5) {
+    grid-column: auto;
   }
   .audio-tier-grid {
     grid-template-columns: 1fr;

@@ -78,6 +78,7 @@ import com.example.tvgame.ui.components.StickerRewardStage
 import com.example.tvgame.ui.components.StorybookSpeakerWaveIcon
 import com.example.tvgame.ui.components.StorybookTvScaffold
 import com.example.tvgame.ui.components.ToyFocusCard
+import com.example.tvgame.voice.VoiceChoiceGroup
 import com.example.tvgame.ui.theme.CreamBorder
 import com.example.tvgame.ui.theme.CreamCard
 import com.example.tvgame.ui.theme.FocusRingGold
@@ -409,6 +410,7 @@ fun MusicListenScreen(
 
                 // 下方 3 张立体乐器积木舞台卡
                 key(sessionSeed, roundIndex) {
+                    VoiceChoiceGroup(enabled = !isTransitioning && celebratingType == null) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(28.dp, Alignment.CenterHorizontally),
@@ -461,6 +463,7 @@ fun MusicListenScreen(
                                         pointerMode == GuidedPointerMode.FULL_BOUNCE -> MusicAccent
                                         else -> null
                                     },
+                                    voiceAliases = option.name.voiceAliases(language),
                                     onFocusStateChanged = { cardFocused = it },
                                     onFocused = {
                                         if (idx == 0 && suppressFirstVoice) {
@@ -574,6 +577,7 @@ fun MusicListenScreen(
                                 }
                             }
                         }
+                    }
                     }
                 }
 

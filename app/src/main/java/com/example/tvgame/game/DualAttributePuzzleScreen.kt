@@ -71,6 +71,7 @@ import com.example.tvgame.ui.components.StorybookTvScaffold
 import com.example.tvgame.ui.components.TeachStageStep
 import com.example.tvgame.ui.components.TeachStageStrip
 import com.example.tvgame.ui.components.ToyFocusCard
+import com.example.tvgame.voice.VoiceChoiceGroup
 import com.example.tvgame.ui.components.drawClaySphere
 import com.example.tvgame.ui.theme.CreamBorder
 import com.example.tvgame.ui.theme.CreamCard
@@ -394,6 +395,7 @@ fun DualAttributePuzzleScreen(
                 }
 
                 key(sessionSeed, roundIdx, currentRound.id) {
+                    VoiceChoiceGroup(enabled = !isTransitioning && !solvedCurrent) {
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(28.dp, Alignment.CenterHorizontally),
                         verticalAlignment = Alignment.CenterVertically
@@ -541,6 +543,7 @@ fun DualAttributePuzzleScreen(
                                 }
                             }
                         }
+                    }
                     }
                 }
 

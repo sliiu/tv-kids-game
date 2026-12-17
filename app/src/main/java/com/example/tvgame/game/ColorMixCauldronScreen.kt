@@ -80,6 +80,7 @@ import com.example.tvgame.ui.components.StorybookTvScaffold
 import com.example.tvgame.ui.components.TeachStageStep
 import com.example.tvgame.ui.components.TeachStageStrip
 import com.example.tvgame.ui.components.ToyFocusCard
+import com.example.tvgame.voice.VoiceChoiceGroup
 import com.example.tvgame.ui.components.drawClaySphere
 import com.example.tvgame.ui.theme.CreamBorder
 import com.example.tvgame.ui.theme.CreamCard
@@ -322,6 +323,7 @@ fun ColorMixCauldronScreen(
                 }
 
                 // 底部 3 个纯图形颜料瓶选项（防遮挡指针 + 无冗余文字）
+                VoiceChoiceGroup(enabled = !isTransitioning && !isMixedSuccess) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(28.dp, Alignment.CenterHorizontally),
@@ -392,6 +394,7 @@ fun ColorMixCauldronScreen(
                                 cornerRadius = 32.dp,
                                 focusedScale = 1.11f,
                                 selectedRingColor = ringColor,
+                                voiceAliases = listOf(choice.name(language)),
                                 onFocusStateChanged = { isCardFocused = it },
                                 onFocused = {
                                     if (idx == 0 && suppressInitialFocusSpeech) {
@@ -464,6 +467,7 @@ fun ColorMixCauldronScreen(
                             }
                         }
                     }
+                }
                 }
 
                 RemoteGuideBar(hints = strings.guidePlayCompact)

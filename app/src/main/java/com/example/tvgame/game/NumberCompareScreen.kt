@@ -52,6 +52,7 @@ import com.example.tvgame.ui.components.RemoteGuideBar
 import com.example.tvgame.ui.components.StickerRewardStage
 import com.example.tvgame.ui.components.StorybookTvScaffold
 import com.example.tvgame.ui.components.ToyFocusCard
+import com.example.tvgame.voice.VoiceChoiceGroup
 import com.example.tvgame.ui.theme.CreamBorder
 import com.example.tvgame.ui.theme.CreamCard
 import com.example.tvgame.ui.theme.FocusRingGold
@@ -224,6 +225,7 @@ fun NumberCompareScreen(
                 )
 
                 key(sessionSeed, roundIndex) {
+                    VoiceChoiceGroup(enabled = !isTransitioning && celebratingSide == null) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth(0.92f),
@@ -315,6 +317,7 @@ fun NumberCompareScreen(
                                 )
                             }
                         )
+                    }
                     }
                 }
 
@@ -436,6 +439,7 @@ private fun CompareSidePanel(
                 pointerMode == GuidedPointerMode.FULL_BOUNCE -> IslandNumberMain
                 else -> null
             },
+            voiceAliases = listOf(label),
             onFocusStateChanged = { isFocused = it },
             onFocused = { if (!isInputLocked) onFocused() },
             onSelected = { if (!isInputLocked) onSelected(side) }

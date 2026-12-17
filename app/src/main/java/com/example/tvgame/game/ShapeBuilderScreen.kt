@@ -70,6 +70,7 @@ import com.example.tvgame.ui.components.StorybookTvScaffold
 import com.example.tvgame.ui.components.TeachStageStep
 import com.example.tvgame.ui.components.TeachStageStrip
 import com.example.tvgame.ui.components.ToyFocusCard
+import com.example.tvgame.voice.VoiceChoiceGroup
 import com.example.tvgame.ui.components.drawClaySphere
 import com.example.tvgame.ui.components.drawPictureBookGroundShadow
 import com.example.tvgame.ui.theme.CreamBorder
@@ -278,6 +279,7 @@ fun ShapeBuilderScreen(
                 )
 
                 key(sessionSeed, roundIndex, currentRound.id) {
+                    VoiceChoiceGroup(enabled = !isTransitioning && celebratingId == null) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(28.dp, Alignment.CenterHorizontally),
@@ -341,6 +343,7 @@ fun ShapeBuilderScreen(
                                         pointerMode == GuidedPointerMode.FULL_BOUNCE -> focusShape.color
                                         else -> null
                                     },
+                                    voiceAliases = opt.spokenName.voiceAliases(language),
                                     onFocusStateChanged = { isFocused = it },
                                     onFocused = {
                                         if (idx == 0 && suppressFirstVoice) {
@@ -414,6 +417,7 @@ fun ShapeBuilderScreen(
                                 }
                             }
                         }
+                    }
                     }
                 }
 

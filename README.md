@@ -8,7 +8,7 @@
 
 ### A tactile 2.5D picture-book learning forest for Android TV, Tablets & Phones.
 
-**Built for ages 2–6 — couch D-pad remote on TV, intuitive touch on tablets & phones.**<br>
+**Built for ages 2–6 — couch D-pad remote on TV, spoken answers in the current UI language, intuitive touch on tablets & phones.**<br>
 9+ themed islands, a 4-tier 120-day (330-part) spiral curriculum, 9 UI languages,<br>
 2,967 offline bilingual neural voice cues, and zero-reinstall JSON/image/audio hot-expansion.
 
@@ -23,7 +23,7 @@
 
 ## Highlights
 
-- **Android TV, Tablet & Phone Adaptive** — Native 10-foot D-pad remote play (`▲ ▼ ◀ ▶`, `OK`, `Back`) on Smart TVs and boxes, plus full touch & cutout-safe landscape scaling (`sensorLandscape`, `≥ 864×488dp` virtual canvas, 3D squishy toy-block press feedback, top-left `↩` back pill, tap-to-replay Bear prompt bubble, and touch/swipe/D-pad controls) on Android phones, tablets, and foldables. Automatically switches back to focus rings when a Bluetooth controller or keyboard is used.
+- **Android TV, Tablet & Phone Adaptive** — Native 10-foot D-pad remote play (`▲ ▼ ◀ ▶`, `OK`, `Back`, number keys `1–5`) on Smart TVs and boxes; after each quiz prompt kids can **say “left” / “the first one” in the current UI language** (filler-tolerant, no cross-language misfires); plus full touch & cutout-safe landscape scaling (`sensorLandscape`, `≥ 864×488dp` virtual canvas, 3D squishy toy-block press feedback, top-left `↩` back pill, tap-to-replay Bear prompt bubble, and touch/swipe/D-pad controls) on Android phones, tablets, and foldables. Automatically switches back to focus rings when a Bluetooth controller or keyboard is used.
 - **9 Built-In Islands + External 10th+ Island Paging** — Zero-scroll `3×3` home grid covering **Color**, **Number**, **Logic**, **Animal**, **Vehicle**, **Dino**, **Garden**, **Weather**, and **Music** Islands, plus zero-reinstall external islands (official **Space Island** example) and a `9×2` **Sticker Home** wall with **17 talking die-cut stickers**.
 - **4-Tier, 120-Day Spiral Curriculum (330 Daily Parts)** — Separate 30-day developmental paths for **Age 2**, **Age 3**, **Age 4**, and **Ages 5–6** (*Primary Theater Lesson → Ebbinghaus Flashback → Cross-Skill Treat*), complete with Montessori *Watch → Follow → Quiz* fading guidance and a `3×10` **30-Day Parent Skill Map**.
 - **2,967 Offline Neural Voice Cues (`Lite` & `Full` Editions)** — **9 UI languages**, warm bilingual (*Serena* / 苏瑶) neural MP3 cues generated offline with **Qwen3-TTS-12Hz-1.7B** and indexed in `O(1)` memory, plus offline **Piper ONNX** dynamic TTS fallback.

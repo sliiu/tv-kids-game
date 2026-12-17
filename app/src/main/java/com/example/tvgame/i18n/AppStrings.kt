@@ -18,6 +18,11 @@ enum class AppLanguage(
     VI("vi", "VI", "Tiếng Việt", Locale("vi", "VN")),
     PT("pt", "PT", "Português", Locale("pt", "BR"));
 
+    fun speechLanguageTag(): String {
+        val loc = ttsLocale
+        return if (loc.country.isNullOrEmpty()) loc.language else "${loc.language}-${loc.country}"
+    }
+
     fun next(): AppLanguage {
         val list = entries
         return list[(ordinal + 1) % list.size]
@@ -73,6 +78,16 @@ data class LocalizedText(
         AppLanguage.FR -> fr
         AppLanguage.VI -> vi
         AppLanguage.PT -> pt
+    }
+
+    fun voiceAliases(lang: AppLanguage): List<String> {
+        val primary = get(lang).trim()
+        val sibling = when (lang) {
+            AppLanguage.ZH -> zhTw
+            AppLanguage.ZH_TW -> zh
+            else -> ""
+        }.trim()
+        return listOf(primary, sibling).filter { it.isNotEmpty() }.distinct()
     }
 }
 

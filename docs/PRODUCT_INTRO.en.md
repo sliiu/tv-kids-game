@@ -1,7 +1,7 @@
 # Magic Forest Quest · Product Introduction
 
 > **Turn your living-room TV, Android tablet, or phone into a tactile 2.5D picture-book learning theater for ages 2–6.**  
-> Couch TV remote + direct tablet/phone touch · 9 built-in islands + external hot-expansion · 4-tier 120-day (330-part) spiral curriculum · 2,967 offline bilingual neural voice cues · Site: [forest.sliiu.app](https://forest.sliiu.app/)
+> Couch TV remote + spoken answers + direct tablet/phone touch · 9 built-in islands + external hot-expansion · 4-tier 120-day (330-part) spiral curriculum · 2,967 offline bilingual neural voice cues · Site: [forest.sliiu.app](https://forest.sliiu.app/)
 
 ---
 
@@ -9,7 +9,7 @@
 
 Young children aged 2 to 6 thrive on wonder and hands-on discovery, yet close-up phone and tablet screens often bring eye strain and solo-screen fatigue. The living-room television offers a naturally healthier **10-foot viewing distance**, calmer pacing, and a warm shared space for families.
 
-**Magic Forest Quest** is a **tactile 2.5D picture-book early-learning app** purpose-built from the ground up for Android TV and streaming boxes. Instead of porting touch-and-drag mobile mechanics or text-heavy menus onto a big screen, every interaction is crafted around **a standard TV remote (`▲ ▼ ◀ ▶` D-pad, `OK`, and `Back`)**. Pre-readers follow warm, zero-latency spoken guidance across **9 themed floating islands** (plus zero-reinstall external islands like **Space Island**) and **15 interactive theater engines**—shaking rainbow orchard trees, mixing bubbling cauldron paints, coupling pattern trains, hatching spotted dinosaur eggs, dispatching rescue trucks, and exploring four-season rainbow science in joyful 5-to-10-minute daily sessions.
+**Magic Forest Quest** is a **tactile 2.5D picture-book early-learning app** purpose-built from the ground up for Android TV and streaming boxes. Instead of porting touch-and-drag mobile mechanics or text-heavy menus onto a big screen, every interaction is crafted around **a standard TV remote (`▲ ▼ ◀ ▶` D-pad, `OK`, and `Back`)**—and after each quiz prompt, pre-readers can also **say “left” or “the first one” in the current UI language**. Warm, zero-latency spoken guidance leads them across **9 themed floating islands** (plus zero-reinstall external islands like **Space Island**) and **15 interactive theater engines**—shaking rainbow orchard trees, mixing bubbling cauldron paints, coupling pattern trains, hatching spotted dinosaur eggs, dispatching rescue trucks, and exploring four-season rainbow science in joyful 5-to-10-minute daily sessions.
 
 ### At a Glance
 
@@ -17,7 +17,7 @@ Young children aged 2 to 6 thrive on wonder and hands-on discovery, yet close-up
 | :--- | :--- |
 | **Target Ages** | **Ages 2–6** across four developmentally distinct tiers (Age 2, Age 3, Age 4, and Ages 5–6) |
 | **Supported Devices** | **Android TV / Streaming Boxes, Android Tablets (including Foldables) & Android Phones** (`minSdk 21`, `sensorLandscape` + cutout-safe adaptive `≥ 864×488dp` picture-book viewport) |
-| **Control Model** | **D-Pad Remote on TV** (`▲ ▼ ◀ ▶` · `OK` · `↩`) + **Direct Touch on Tablet & Phone** (3D squishy toy press, no misleading stuck focus ring, top-left `↩` back pill, tap-to-replay Bear bubble, and tap/swipe/on-screen arrows for mazes) |
+| **Control Model** | **D-Pad Remote on TV** (`▲ ▼ ◀ ▶` · `OK` · `↩` · number keys `1–5`) + **Spoken Answers** (say “left / middle / the first one” after the prompt, matched to the current UI language with filler-tolerant ASR) + **Direct Touch on Tablet & Phone** (3D squishy toy press, no misleading stuck focus ring, top-left `↩` back pill, tap-to-replay Bear bubble, and tap/swipe/on-screen arrows for mazes) |
 | **Curriculum Scope** | **4 Age Tiers × 30 Days = 120 Spiral Daily Blueprints (330 daily playlist parts total)** with mid-session resume |
 | **Island World** | **9 Built-in Islands** on a zero-scroll **`3×3` Home Grid** (Color, Number, Logic, Animal, Vehicle, Dino, Garden, Weather, Music) + **External 10th+ Island Paging (`Space Island`)** |
 | **Theater Engines** | **15 Native TV Interactive Engines** spanning math, logic, spatial coding, music rhythm, and 5 three-act nature/science worlds |
@@ -34,7 +34,9 @@ Young children aged 2 to 6 thrive on wonder and hands-on discovery, yet close-up
    Children sit comfortably back on the couch instead of squinting at handheld glass. Every screen uses low-glare warm cream cards (`#FFFBF2`), layered sage hills, and soft sky gradients (`#CFEAF7 → #FBF3E2`). Every character, animal, dinosaur, vehicle, fruit cross-section, weather prop, and die-cut medal is vector-drawn with tactile toy-block shading, unified top-left warm lighting, and crisp readability at 10 feet.
 2. **Tactile D-Pad Mechanics Matched to Motor Development**  
    Remote complexity scales naturally with age: 2-year-olds delight in single-press `OK` cause-and-effect reveals (parting bushes, cracking dino eggs, shaking fruit trees); 3- and 4-year-olds practice `◀ ▶` multi-attribute choices and active count-and-stop inhibitory control; 5- to 6-year-olds steer 4-way D-pad forest mazes, solve `3×3` animal treehouse sudoku, and pre-program 3-step coding routes.
-3. **Frustration-Free Montessori Watch → Follow → Quiz Scaffolding**  
+3. **Spoken Answers from the Couch**  
+   Quiz rounds listen after companion audio finishes. Kids can say “left”, “middle”, “right”, or “the first / second / third one” in the **current UI language** (Simplified and Traditional Chinese share one Chinese lexicon). Matching absorbs fillers, hesitation, and ASR noise, and will not fire on another language. Remote number keys `1–5` still work.
+4. **Frustration-Free Montessori Watch → Follow → Quiz Scaffolding**  
    There are never harsh buzzers or countdown timers. Lessons flow through **① Watch / Meet** (isolated concept or animated 3-act discovery) → **② Follow** (bouncing visual pointers and guided focus practice) → **③ Quiz** (independent thinking with gentle spoken reassurance and an automatic rescue halo after two consecutive slips).
 
 ---

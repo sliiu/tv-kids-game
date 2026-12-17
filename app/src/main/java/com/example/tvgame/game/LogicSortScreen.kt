@@ -73,6 +73,7 @@ import com.example.tvgame.ui.components.StorybookTvScaffold
 import com.example.tvgame.ui.components.TeachStageStep
 import com.example.tvgame.ui.components.TeachStageStrip
 import com.example.tvgame.ui.components.ToyFocusCard
+import com.example.tvgame.voice.VoiceChoiceGroup
 import com.example.tvgame.ui.theme.CreamBorder
 import com.example.tvgame.ui.theme.CreamCard
 import com.example.tvgame.ui.theme.FocusRingGold
@@ -351,6 +352,7 @@ fun LogicSortScreen(
                 )
 
                 // 上排：大 → 中 → 小 三把真实比例木椅子（落座后显示小熊稳稳坐在木椅上）
+                VoiceChoiceGroup(enabled = currentStep == SortStep.PLACE_SLOT && !isTransitioning) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(26.dp, Alignment.CenterHorizontally),
@@ -400,6 +402,7 @@ fun LogicSortScreen(
                                 cornerRadius = 28.dp,
                                 focusedScale = if (currentStep == SortStep.PLACE_SLOT && !isFilled) 1.09f else 1.02f,
                                 selectedRingColor = if (chairPointer == GuidedPointerMode.FULL_BOUNCE) IslandLogicMain else null,
+                                voiceAliases = slotSize.slotLabel.voiceAliases(language) + slotSize.label.voiceAliases(language),
                                 onFocusStateChanged = { isChairFocused = it },
                                 onFocused = {
                                     if (currentStep == SortStep.PLACE_SLOT && !isTransitioning) {
@@ -480,8 +483,10 @@ fun LogicSortScreen(
                         }
                     }
                 }
+                }
 
                 // 下排：地毯上等待入座的三只小熊（零文字标签，纯靠大中小视觉感知）
+                VoiceChoiceGroup(enabled = currentStep == SortStep.PICK_DOLL && !isTransitioning) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(26.dp, Alignment.CenterHorizontally),
@@ -533,6 +538,7 @@ fun LogicSortScreen(
                                     bearPointer == GuidedPointerMode.FULL_BOUNCE -> IslandLogicMain
                                     else -> null
                                 },
+                                voiceAliases = bearSize.label.voiceAliases(language),
                                 onFocusStateChanged = { isBearFocused = it },
                                 onFocused = {
                                     if (!isPlaced && currentStep == SortStep.PICK_DOLL && !isTransitioning) {
@@ -572,6 +578,7 @@ fun LogicSortScreen(
                             }
                         }
                     }
+                }
                 }
 
                 RemoteGuideBar(hints = strings.guidePlayCompact)

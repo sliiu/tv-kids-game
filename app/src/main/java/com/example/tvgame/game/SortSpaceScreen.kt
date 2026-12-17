@@ -66,6 +66,7 @@ import com.example.tvgame.ui.components.StorybookTvScaffold
 import com.example.tvgame.ui.components.TeachStageStep
 import com.example.tvgame.ui.components.TeachStageStrip
 import com.example.tvgame.ui.components.ToyFocusCard
+import com.example.tvgame.voice.VoiceChoiceGroup
 import com.example.tvgame.ui.components.drawClaySphere
 import com.example.tvgame.ui.components.drawPictureBookGroundShadow
 import com.example.tvgame.ui.theme.CreamBorder
@@ -437,6 +438,7 @@ fun SortSpaceScreen(
                 }
 
                 key(sessionSeed, roundIdx, currentRound.id) {
+                    VoiceChoiceGroup(enabled = !isTransitioning && !solvedCurrent) {
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(36.dp, Alignment.CenterHorizontally),
                         verticalAlignment = Alignment.CenterVertically
@@ -559,6 +561,7 @@ fun SortSpaceScreen(
                                 }
                             }
                         }
+                    }
                     }
                 }
 

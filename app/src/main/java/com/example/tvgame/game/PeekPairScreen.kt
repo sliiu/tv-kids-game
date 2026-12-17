@@ -76,6 +76,7 @@ import com.example.tvgame.ui.components.StorybookTvScaffold
 import com.example.tvgame.ui.components.TeachStageStep
 import com.example.tvgame.ui.components.TeachStageStrip
 import com.example.tvgame.ui.components.ToyFocusCard
+import com.example.tvgame.voice.VoiceChoiceGroup
 import com.example.tvgame.ui.components.drawClaySphere
 import com.example.tvgame.ui.components.drawPictureBookGroundShadow
 import com.example.tvgame.ui.theme.CreamBorder
@@ -311,6 +312,7 @@ fun PeekPairScreen(
                 )
 
                 key(sessionSeed, roundIndex, currentRound.id) {
+                    VoiceChoiceGroup(enabled = !isTransitioning && celebratingId == null) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(42.dp, Alignment.CenterHorizontally),
@@ -379,6 +381,7 @@ fun PeekPairScreen(
                                         pointerMode == GuidedPointerMode.FULL_BOUNCE -> config.accentColor
                                         else -> null
                                     },
+                                    voiceAliases = opt.spokenName.voiceAliases(language),
                                     onFocusStateChanged = { isFocused = it },
                                     onFocused = {
                                         if (idx == 0 && suppressFirstFocusVoice) {
@@ -460,6 +463,7 @@ fun PeekPairScreen(
                                 }
                             }
                         }
+                    }
                     }
                 }
 
