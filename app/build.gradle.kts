@@ -17,8 +17,8 @@ android {
         // 适配低版本 Android TV（Android 5.0 Lollipop / API 21 起）
         minSdk = 21
         targetSdk = 35
-        versionCode = 5
-        versionName = "1.3.0"
+        versionCode = 6
+        versionName = "1.4.0"
         vectorDrawables {
             useSupportLibrary = true
         }
